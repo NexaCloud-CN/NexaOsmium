@@ -1,0 +1,12 @@
+{
+  "name": "entry",
+  "version": "1.0.2",
+  "description": "Osmium HarmonyOS entry module",
+  "main": "",
+  "author": "",
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "libosmiumdec.so": "file:./src/main/cpp/types/libosmiumdec",
+    "libosmiumhost.so": "file:./src/main/cpp/types/libosmiumhost"
+  }
+}
