@@ -5,13 +5,13 @@
 **NexaOsmium** is a third-party community project for Osmium, dedicated to building the best Osmium client on HarmonyOS NEXT. Built with **ArkTS** and **ArkUI**, it connects to official Osmium accounts and signaling services. The application itself is operated and maintained by **NexaCloud**, the kernel is maintained by **Osmium Team**, and the project participates in the **SinoFlare NorthStar Initiative**.
 
 - Application name: **NexaOsmium**
-- Client version: **1.1.0**
+- Client version: **1.2.0**
 - Kernel version: **1.3.1.0**
 - Protocol version: **1.3.1.0**
-- Official GitHub: [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- Official GitHub: [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - Official website: none
 - Operator & maintainer: **NexaCloud** (application) · **Osmium Team** (kernel)
-- Feedback & help: **support@nexacloud.cn** or [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- Feedback & help: **support@nexacloud.cn** or [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - License: **NexaOsmium Noncommercial License 1.0** (see [LICENSE](LICENSE))
 - A project participating in the **SinoFlare NorthStar Initiative**
 
@@ -32,12 +32,23 @@
 
 | Component | Version |
 | --- | --- |
-| NexaOsmium | 1.1.0 |
+| NexaOsmium | 1.2.0 |
 | Osmium kernel | 1.3.1.0 |
 | Protocol version | 1.3.1.0 |
 | License | NexaOsmium Noncommercial License 1.0 |
 
 ## Changelog
+
+### 1.2.0
+
+1. Desktop shell and pages rebuilt with a WinUI structure and HarmonyOS Design tokens: NavigationView sidebar, title bar, detail-list devices page, two-column connect page, refreshed typography, radii and motion.
+2. Mobile pages rebuilt for Harmony Design: 28vp page titles, 16vp cards, translucent blurred bottom dock, larger touch targets and smoother page transitions.
+3. Layout mode now adapts automatically to window size and aspect ratio, with a new “Interface mode” setting (Auto / Mobile / Desktop).
+4. Removed the local App Lock feature (AppLock service, AppLock page and PinPad) and its settings entry and route.
+5. Added Beta feature “Tap to share screen”: uses Share Kit harmonyShare knock-share to send a screen-sharing invite; receiving devices open the invite link and connect through the normal session flow. Marked as Beta and not planned for the main release.
+6. Updated version info: client 1.2.0, kernel 1.3.1.0, protocol 1.3.1.0, build date 2027-01-01; added the 1.2.0 changelog and New Year greeting in Settings and About.
+7. Project repository moved to `github.com/nexacloud-cn/nexaosmium`; in-app GitHub, issue and feedback links updated.
+8. Fixed display and layout issues found in the desktop/mobile previews and connection form; added missing icon definitions and improved anti-aliasing.
 
 ### 1.1.0
 
@@ -56,9 +67,9 @@
 13. Tabs support horizontal swipe switching; bottom navigation stays fixed and syncs the selected state in real time; content automatically avoids the system gesture area.
 14. Added the “Stylus pressure” test page (Settings → Controls & Input): identifies the stylus input source via ArkUI touch events, shows pressure percentage, peak pressure, raw pressure (0–65535), tilt X/Y and coordinates in real time, and adjusts canvas stroke width by pressure; finger input draws normally and reports that no stylus is detected. Because the Osmium streaming protocol has no pressure field, pressure is currently detected and displayed locally only.
 15. Visual and interaction redesign: removed the splash animation and first-launch welcome page; introduced the warm charcoal / warm paper palette with an ember orange design system, redrew the geometric “N” logo and the full app icon set; rebuilt the device action sheet (“Connect to device” primary action + grouped secondary actions), sidebar and top bar; redid the streaming session HUD, control center panel, bottom toolbar, keyboard input bar and connecting / error / disconnect screens; replaced the unimplemented “Screenshot” entry in the session toolbar with a real, working “Refresh” (re-requesting keyframes from the host); removed microphone / clipboard placeholder toggles in the control panel that had no protocol implementation; unified switch accents in Settings to ember orange; removed leftover hard-coded cold blue colors across pages.
-16. Third visual redesign “Ink & Paper”: completely removed ember orange and other high-saturation accents and gradients; the interface became a monochrome editorial layout; primary actions unified as flat ink-inversion buttons (left-aligned label + trailing arrow; ivory fill in dark theme, near-black fill in light theme); cards and sheets tightened to 10–12 radii with hairline borders; switches, sliders, segmented controls, radio buttons, step indicators and bottom navigation active states all became neutral ink; error / success hints became neutral outlined bars with muted semantic icons; Settings, Me, About, Login, Register, Forgot Password, 2FA, Passkeys, App Lock, QR Scan, Host, Stylus pressure and Message Center were all converted to monochrome; GitHub links in “About” and the help entry were updated to `github.com/NexaCloud-CN/NexaOsmium`.
+16. Third visual redesign “Ink & Paper”: completely removed ember orange and other high-saturation accents and gradients; the interface became a monochrome editorial layout; primary actions unified as flat ink-inversion buttons (left-aligned label + trailing arrow; ivory fill in dark theme, near-black fill in light theme); cards and sheets tightened to 10–12 radii with hairline borders; switches, sliders, segmented controls, radio buttons, step indicators and bottom navigation active states all became neutral ink; error / success hints became neutral outlined bars with muted semantic icons; Settings, Me, About, Login, Register, Forgot Password, 2FA, Passkeys, App Lock, QR Scan, Host, Stylus pressure and Message Center were all converted to monochrome; GitHub links in “About” and the help entry were updated to `github.com/nexacloud-cn/nexaosmium`.
 17. License and documentation update: switched from MIT to the **NexaOsmium Noncommercial License 1.0** (noncommercial use, modification and redistribution permitted with notices kept; publishing or distributing through app stores, marketplaces, package managers, software sharing sites or similar channels is prohibited unless separately authorized in writing by NexaCloud; the Additional Restriction takes precedence over any conflicting provision). Added a multilingual README with English as the default and translations for 10 languages, and updated the in-app About page and multilingual license text.
-18. Project information update: the official repository is now github.com/NexaCloud-CN/NexaOsmium; clarified that NexaOsmium is a third-party community project for Osmium aiming to be the best Osmium client on HarmonyOS NEXT, that the application is operated and maintained by NexaCloud, the kernel is maintained by Osmium Team, and the project participates in the SinoFlare NorthStar Initiative; removed the website entry and added a Feedback & Help dialog (email support@nexacloud.cn or GitHub Issues); added the Afdian support link in the README only (not shown in the app); expanded the license Additional Restriction to cover APK, HAP, IPA, APPX/MSIX and any other installation package as well as software sharing sites, and to state that listing on app stores without NexaCloud's authorization is prohibited.
+18. Project information update: the official repository is now github.com/nexacloud-cn/nexaosmium; clarified that NexaOsmium is a third-party community project for Osmium aiming to be the best Osmium client on HarmonyOS NEXT, that the application is operated and maintained by NexaCloud, the kernel is maintained by Osmium Team, and the project participates in the SinoFlare NorthStar Initiative; removed the website entry and added a Feedback & Help dialog (email support@nexacloud.cn or GitHub Issues); added the Afdian support link in the README only (not shown in the app); expanded the license Additional Restriction to cover APK, HAP, IPA, APPX/MSIX and any other installation package as well as software sharing sites, and to state that listing on app stores without NexaCloud's authorization is prohibited.
 
 ## Build Environment
 
@@ -105,14 +116,14 @@ docs/                         Protocol and host documentation
 
 ## Development & Operations
 
-- **NexaCloud** — application operation and maintenance — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — application operation and maintenance — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — kernel maintenance
 - A project participating in the **SinoFlare NorthStar Initiative**
 
 ## Feedback & Help
 
 - Email: [support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues: [github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues: [github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - Support the project: [Afdian — ifdian.net/a/singapore](https://ifdian.net/a/singapore) (listed in the README only; not shown in the app)
 
 ## License

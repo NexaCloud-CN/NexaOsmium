@@ -404,7 +404,7 @@ export struct MeView {
       if (email.length > 0) {
         return this.maskEmail(email);
       }
-      return this.tr('已连接 NexaOsmium 账号');
+      return this.tr('已登录');
     }
     return this.tr('登录后同步设备与快捷启动');
   }
@@ -454,17 +454,16 @@ export struct MeView {
         Row({ space: 14 }) {
           Stack() {
             Text(this.initial())
-              .fontSize(22)
+              .fontSize(20)
               .fontWeight(FontWeight.Medium)
-              .fontColor(C.text(this.isDark))
+              .fontColor(C.brandInk(this.isDark))
           }
-          .width(54)
-          .height(54)
-          .borderRadius(12)
-          .backgroundColor(C.fill(this.isDark))
-          .border({ width: 0.6, color: C.line(this.isDark) })
+          .width(52)
+          .height(52)
+          .borderRadius(26)
+          .backgroundColor(C.inkSoft(this.isDark))
 
-          Column({ space: 4 }) {
+          Column({ space: 3 }) {
             Text(this.displayName())
               .fontSize(20)
               .fontWeight(FontWeight.Bold)
@@ -488,20 +487,22 @@ export struct MeView {
               name: this.accountOpen ? 'chevronUp' : 'chevronDown',
               iconSize: 18,
               color: C.text3(this.isDark),
-              strokeWidth: 2
+              strokeWidth: 1.9
             })
           } else {
             Text(this.tr('登录'))
               .fontSize(TextStyles.body2)
               .fontWeight(FontWeight.Medium)
               .fontColor(C.inkFg(this.isDark))
-              .padding({ left: 14, right: 14, top: 7, bottom: 7 })
-              .borderRadius(6)
+              .height(34)
+              .padding({ left: 16, right: 16 })
+              .borderRadius(C.radiusSmall)
               .backgroundColor(C.ink(this.isDark))
           }
         }
         .width('100%')
         .padding({ left: 18, right: 16, top: 18, bottom: 18 })
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => {
           if (this.session === null) {
             this.onLogin();
@@ -511,26 +512,20 @@ export struct MeView {
         })
 
         if (this.session !== null && !this.accountOpen) {
-          Row({ space: 8 }) {
+          Row({ space: 16 }) {
             Row({ space: 5 }) {
-              AppIcon({ name: 'monitor', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 1.8 })
+              AppIcon({ name: 'monitor', iconSize: 13, color: C.text3(this.isDark), strokeWidth: 1.7 })
               Text(this.trfCount('{0} 台设备', this.deviceCount))
-                .fontSize(TextStyles.tiny)
-                .fontColor(C.text2(this.isDark))
+                .fontSize(TextStyles.caption)
+                .fontColor(C.text3(this.isDark))
             }
-            .padding({ left: 9, right: 9, top: 4, bottom: 4 })
-            .borderRadius(5)
-            .backgroundColor(C.fill(this.isDark))
 
             Row({ space: 5 }) {
-              AppIcon({ name: 'grid', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 1.8 })
+              AppIcon({ name: 'grid', iconSize: 13, color: C.text3(this.isDark), strokeWidth: 1.7 })
               Text(this.trfCount('{0} 个快捷启动', this.appCount))
-                .fontSize(TextStyles.tiny)
-                .fontColor(C.text2(this.isDark))
+                .fontSize(TextStyles.caption)
+                .fontColor(C.text3(this.isDark))
             }
-            .padding({ left: 9, right: 9, top: 4, bottom: 4 })
-            .borderRadius(5)
-            .backgroundColor(C.fill(this.isDark))
           }
           .width('100%')
           .padding({ left: 18, right: 16, bottom: 16 })
@@ -590,7 +585,7 @@ export struct MeView {
       }
       .width('100%')
     .width('100%')
-    .borderRadius(C.radius)
+    .borderRadius(Layout.cardRadius())
     .backgroundColor(C.card(this.isDark))
     .border({ width: 0.6, color: C.line(this.isDark) })
     .clip(true)
@@ -661,7 +656,7 @@ export struct MeView {
         .height(56)
         .padding({ left: 16, right: 16 })
         .margin({ top: 12 })
-        .borderRadius(C.radius)
+        .borderRadius(Layout.cardRadius())
         .backgroundColor(C.card(this.isDark))
         .onClick(() => {
           if (this.oauthBindingsFailed) {
@@ -694,7 +689,7 @@ export struct MeView {
         }
         .width('100%')
         .margin({ top: 12 })
-        .borderRadius(C.radius)
+        .borderRadius(Layout.cardRadius())
         .backgroundColor(C.card(this.isDark))
         .border({ width: 0.8, color: C.line(this.isDark) })
         .clip(true)
@@ -756,7 +751,7 @@ export struct MeView {
       }
       .width('100%')
       .padding(20)
-      .borderRadius(14)
+      .borderRadius(Layout.cardRadius())
       .backgroundColor(C.card(this.isDark))
       .border({ width: 0.6, color: C.line(this.isDark) })
       .constraintSize({ maxWidth: 340 })
@@ -819,7 +814,7 @@ export struct MeView {
       }
       .width('100%')
       .padding(20)
-      .borderRadius(14)
+      .borderRadius(Layout.cardRadius())
       .backgroundColor(C.card(this.isDark))
       .border({ width: 0.6, color: C.line(this.isDark) })
       .constraintSize({ maxWidth: 340 })
@@ -950,7 +945,7 @@ export struct MeView {
               this.codeRow()
               ValueRow({
                 icon: 'devices',
-                title: '鸿蒙被控',
+                title: '作为被控端',
                 value: this.tr(this.hostAllowed ? '已开启' : '未开启'),
                 isDark: this.isDark,
                 onTap: () => this.onHost()
@@ -965,12 +960,12 @@ export struct MeView {
               })
             }
             .width('100%')
-            .borderRadius(C.radius)
+            .borderRadius(Layout.cardRadius())
             .backgroundColor(C.card(this.isDark))
             .clip(true)
 
             // ---- Controls ----------------------------------------------------
-            SectionHeader({ title: '操控', isDark: this.isDark })
+            SectionHeader({ title: '控制与输入', isDark: this.isDark })
               .margin({ top: 24 })
 
             Column() {
@@ -1007,7 +1002,7 @@ export struct MeView {
               })
               ToggleRow({
                 icon: 'keyboard',
-                title: '自动唤起输入法',
+                title: '自动弹出键盘',
                 isOn: this.autoIme,
                 isDark: this.isDark,
                 onToggle: (value: boolean) => {
@@ -1016,7 +1011,7 @@ export struct MeView {
                 }
               })
               ToggleRow({
-                icon: 'volume',
+                icon: 'hand',
                 title: '触觉反馈',
                 isOn: this.haptics,
                 isDark: this.isDark,
@@ -1028,7 +1023,7 @@ export struct MeView {
               })
             }
             .width('100%')
-            .borderRadius(C.radius)
+            .borderRadius(Layout.cardRadius())
             .backgroundColor(C.card(this.isDark))
             .clip(true)
 
@@ -1039,14 +1034,14 @@ export struct MeView {
             Column() {
               ValueRow({
                 icon: 'video',
-                title: '串流分辨率上限',
+                title: '分辨率',
                 value: this.resolution,
                 isDark: this.isDark,
                 onTap: () => this.onSettings()
               })
               ValueRow({
                 icon: 'timer',
-                title: '帧率上限',
+                title: '帧率',
                 value: Math.round(this.fps).toString() + ' FPS',
                 isDark: this.isDark,
                 onTap: () => this.onSettings()
@@ -1060,7 +1055,7 @@ export struct MeView {
               })
               ValueRow({
                 icon: 'palette',
-                title: '外观与主题',
+                title: '外观',
                 value: this.themeLabel,
                 isDark: this.isDark,
                 onTap: () => this.onTheme()
@@ -1075,7 +1070,7 @@ export struct MeView {
               })
             }
             .width('100%')
-            .borderRadius(C.radius)
+            .borderRadius(Layout.cardRadius())
             .backgroundColor(C.card(this.isDark))
             .clip(true)
 
@@ -1095,7 +1090,7 @@ export struct MeView {
               ValueRow({
                 icon: 'info',
                 title: '关于 NexaOsmium',
-                value: 'v1.1.0',
+                value: 'v1.2.0',
                 isDark: this.isDark,
                 onTap: () => this.onAbout()
               })
@@ -1115,31 +1110,17 @@ export struct MeView {
               })
             }
             .width('100%')
-            .borderRadius(C.radius)
+            .borderRadius(Layout.cardRadius())
             .backgroundColor(C.card(this.isDark))
             .clip(true)
 
-            Text('NexaOsmium for HarmonyOS · v1.1.0')
-              .fontSize(TextStyles.tiny)
-              .fontColor(C.text4(this.isDark))
-              .width('100%')
-              .textAlign(TextAlign.Center)
-              .margin({ top: 18 })
-
-            Text(this.tr('本项目为 SinoFlare NorthStar Initiative 扶持项目'))
-              .fontSize(10)
-              .fontColor(C.text4(this.isDark))
-              .width('100%')
-              .textAlign(TextAlign.Center)
-              .margin({ top: 4 })
-
             Column()
               .width('100%')
-              .height(124)
+              .height(Layout.isDesktopForm() ? 48 : 24)
           }
           .width('100%')
           .constraintSize({ maxWidth: Layout.formMax(this.vpWidth) })
-          .padding({ left: C.pagePadding, right: C.pagePadding, top: 12 })
+          .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 8 })
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)

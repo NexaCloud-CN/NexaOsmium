@@ -8,10 +8,10 @@
 - Client-Version: **1.1.0**
 - Kernel-Version: **1.3.1.0**
 - Protokollversion: **1.3.1.0**
-- Offizielles GitHub: [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- Offizielles GitHub: [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - Offizielle Website: keine
 - Betrieb und Wartung: **NexaCloud** (Anwendung) · **Osmium Team** (Kernel)
-- Feedback und Hilfe: **support@nexacloud.cn** oder [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- Feedback und Hilfe: **support@nexacloud.cn** oder [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - Lizenz: **NexaOsmium Noncommercial License 1.0** (siehe [LICENSE](LICENSE))
 - Projekt teilnehmend an der **SinoFlare NorthStar Initiative**
 
@@ -56,9 +56,9 @@
 13. Tabs lassen sich per horizontalem Wischen wechseln; die untere Navigation bleibt fix und synchronisiert den aktiven Zustand in Echtzeit; Inhalte weichen dem System-Gestenbereich automatisch aus.
 14. Seite „Stiftdruck“ hinzugefügt (Einstellungen → Steuerung & Eingabe): erkennt die Stifteingabequelle über ArkUI-Touch-Events, zeigt Druckprozent, Spitzendruck, Rohdruck (0–65535), Neigung X/Y und Koordinaten in Echtzeit und passt die Strichstärke an den Druck an; Fingereingabe zeichnet normal und meldet, dass kein Stift erkannt wurde. Da das Osmium-Streaming-Protokoll kein Druckfeld enthält, wird der Druck derzeit nur lokal erfasst und angezeigt.
 15. Visuelle und interaktive Neugestaltung: Splash-Animation und Willkommensseite entfernt; neues Designsystem in warmem Anthrazit / warmem Papier mit Glutorange, neues geometrisches „N“-Logo und neues Icon-Set; Geräteaktionsblatt („Mit Gerät verbinden“ als Hauptaktion + gruppierte Nebenaktionen), Seitenleiste und obere Leiste neu aufgebaut; Sitzungs-HUD, Kontrollzentrum, untere Symbolleiste, Tastatureingabeleiste sowie Verbindungs- / Fehler- / Trennbildschirme neu gestaltet; nicht implementierten Eintrag „Screenshot“ durch funktionierendes „Aktualisieren“ (erneute Keyframe-Anforderung an den Host) ersetzt; Platzhalter-Schalter für Mikrofon / Zwischenablage ohne Protokollimplementierung entfernt; Schalterakzente in den Einstellungen auf Glutorange vereinheitlicht; verbliebene hart codierte kühle Blautöne entfernt.
-16. Dritte visuelle Neugestaltung „Ink & Paper“: Glutorange und andere hochgesättigte Akzente sowie Verläufe vollständig entfernt; Oberfläche als monochromes redaktionelles Layout; primäre Aktionen einheitlich als flache Ink-Inversions-Buttons (linksbündiger Text + Pfeil am Ende; Elfenbein im dunklen Theme, nahezu Schwarz im hellen Theme); Karten und Sheets auf Radien von 10–12 mit Hairline-Rahmen gestrafft; Schalter, Slider, Segmentsteuerungen, Radio-Buttons, Schrittindikatoren und aktive Navigationszustände auf neutrales Ink umgestellt; Fehler- / Erfolgshinweise als neutrale Rahmenleisten mit gedämpften semantischen Icons; Einstellungen, Ich, Über, Anmeldung, Registrierung, Passwort vergessen, 2FA, Passkeys, App-Sperre, QR-Scan, Host, Stiftdruck und Nachrichtenzentrale monochrom umgestellt; GitHub-Links in „Über“ und im Hilfe-Eintrag auf `github.com/NexaCloud-CN/NexaOsmium` aktualisiert.
+16. Dritte visuelle Neugestaltung „Ink & Paper“: Glutorange und andere hochgesättigte Akzente sowie Verläufe vollständig entfernt; Oberfläche als monochromes redaktionelles Layout; primäre Aktionen einheitlich als flache Ink-Inversions-Buttons (linksbündiger Text + Pfeil am Ende; Elfenbein im dunklen Theme, nahezu Schwarz im hellen Theme); Karten und Sheets auf Radien von 10–12 mit Hairline-Rahmen gestrafft; Schalter, Slider, Segmentsteuerungen, Radio-Buttons, Schrittindikatoren und aktive Navigationszustände auf neutrales Ink umgestellt; Fehler- / Erfolgshinweise als neutrale Rahmenleisten mit gedämpften semantischen Icons; Einstellungen, Ich, Über, Anmeldung, Registrierung, Passwort vergessen, 2FA, Passkeys, App-Sperre, QR-Scan, Host, Stiftdruck und Nachrichtenzentrale monochrom umgestellt; GitHub-Links in „Über“ und im Hilfe-Eintrag auf `github.com/nexacloud-cn/nexaosmium` aktualisiert.
 17. Lizenz- und Dokumentationsupdate: Wechsel von MIT zur **NexaOsmium Noncommercial License 1.0** (nichtkommerzielle Nutzung, Änderung und Weitergabe bei Erhalt der Hinweise erlaubt; Veröffentlichung oder Verbreitung über App-Stores, Marktplätze, Paketmanager, Software-Sharing-Websites oder ähnliche Kanäle ohne gesonderte schriftliche Genehmigung von NexaCloud verboten; bei Konflikten zwischen der Additional Restriction und anderen Bestimmungen geht die Additional Restriction vor). Mehrsprachiges README mit Englisch als Standard und 10 Sprachen hinzugefügt sowie Über-Seite und mehrsprachige Lizenztexte in der App aktualisiert.
-18. Projektinformationen aktualisiert: offizielles Repository jetzt github.com/NexaCloud-CN/NexaOsmium; klargestellt, dass NexaOsmium ein Community-Projekt von Drittanbietern für Osmium mit dem Ziel ist, der beste Osmium-Client für HarmonyOS NEXT zu sein, dass die Anwendung von NexaCloud betrieben und gepflegt wird, der Kernel von Osmium Team gepflegt wird und das Projekt an der SinoFlare NorthStar Initiative teilnimmt; Eintrag zur offiziellen Website entfernt und einen Dialog „Hilfe & Feedback“ (E-Mail an support@nexacloud.cn oder GitHub Issues) hinzugefügt; Afdian-Unterstützungslink nur im README ergänzt (nicht in der App sichtbar); die Additional Restriction der Lizenz auf APK, HAP, IPA, APPX/MSIX und jedes andere Installationspaket sowie Software-Sharing-Websites ausgeweitet und klargestellt, dass eine Listung in App-Stores ohne Genehmigung von NexaCloud untersagt ist.
+18. Projektinformationen aktualisiert: offizielles Repository jetzt github.com/nexacloud-cn/nexaosmium; klargestellt, dass NexaOsmium ein Community-Projekt von Drittanbietern für Osmium mit dem Ziel ist, der beste Osmium-Client für HarmonyOS NEXT zu sein, dass die Anwendung von NexaCloud betrieben und gepflegt wird, der Kernel von Osmium Team gepflegt wird und das Projekt an der SinoFlare NorthStar Initiative teilnimmt; Eintrag zur offiziellen Website entfernt und einen Dialog „Hilfe & Feedback“ (E-Mail an support@nexacloud.cn oder GitHub Issues) hinzugefügt; Afdian-Unterstützungslink nur im README ergänzt (nicht in der App sichtbar); die Additional Restriction der Lizenz auf APK, HAP, IPA, APPX/MSIX und jedes andere Installationspaket sowie Software-Sharing-Websites ausgeweitet und klargestellt, dass eine Listung in App-Stores ohne Genehmigung von NexaCloud untersagt ist.
 
 ## Build-Umgebung
 
@@ -105,14 +105,14 @@ docs/                         Protokoll- und Host-Dokumentation
 
 ## Entwicklung & Betrieb
 
-- **NexaCloud** — Betrieb und Wartung der Anwendung — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — Betrieb und Wartung der Anwendung — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — Kernel-Wartung
 - Projekt teilnehmend an der **SinoFlare NorthStar Initiative**
 
 ## Hilfe & Feedback
 
 - E-Mail: [support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues: [github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues: [github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - Projekt unterstützen: [Afdian — ifdian.net/a/singapore](https://ifdian.net/a/singapore) (nur im README, nicht in der App sichtbar)
 
 ## Lizenz

@@ -15,8 +15,21 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'Osmium', 'Failed to set colorMode: %{public}s', JSON.stringify(err));
     }
     Store.init(this.context);
+    EntryAbility.rememberInvite(want);
     ThemeManager.bootstrap(this.context);
     hilog.info(DOMAIN, 'Osmium', 'Ability onCreate');
+  }
+
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    EntryAbility.rememberInvite(want);
+  }
+
+  /** Keeps a knock-share invite until the main page is ready to open it. */
+  private static rememberInvite(want: Want): void {
+    const uri = want.uri;
+    if (uri !== undefined && uri.length > 0 && uri.indexOf('nexaosmium://connect') === 0) {
+      AppStorage.setOrCreate('pendingShareLink', uri);
+    }
   }
 
   onDestroy(): void {

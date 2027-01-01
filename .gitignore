@@ -18,3 +18,5 @@
 *.jpg
 *.zip
 .DS_Store
+
+/release/NexaOsmium-1.2.0/

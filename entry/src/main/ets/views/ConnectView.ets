@@ -7,12 +7,11 @@ import { T } from '../common/I18n';
 import { HistoryEntry } from '../models/Models';
 import { DeviceIdentity } from '../services/DeviceIdentity';
 import { Store } from '../services/Store';
-import { PageHeader } from '../components/Basics';
+import { GradientButton, IconButton, PageHeader } from '../components/Basics';
 
 /**
- * Manual connection page, matched to the Android client: two large rounded
- * fields, a view-only chip with a lock button, one primary action, then the
- * recent-connection list.
+ * Manual connection: on desktop the form and recent connections sit side by
+ * side; on phones they stack in a single column.
  */
 @Component
 export struct ConnectView {
@@ -66,6 +65,14 @@ export struct ConnectView {
     return this.idInput.length === 9;
   }
 
+  private wide(): boolean {
+    return this.vpWidth >= 960;
+  }
+
+  private fieldHeight(): number {
+    return Layout.isDesktopForm() ? 38 : 46;
+  }
+
   private toast(message: string): void {
     promptAction.showToast({ message: message, duration: 1800 });
   }
@@ -110,42 +117,219 @@ export struct ConnectView {
   }
 
   @Builder
+  fieldLabel(text: string) {
+    Text(this.tr(text))
+      .fontSize(13)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(C.text2(this.isDark))
+      .width('100%')
+  }
+
+  @Builder
+  formCard() {
+    Column() {
+      this.fieldLabel('设备码')
+      Row() {
+        TextInput({ placeholder: this.tr('9位设备码'), text: this.pretty(this.idInput) })
+          .placeholderColor(C.text3(this.isDark))
+          .fontColor(C.text(this.isDark))
+          .fontSize(TextStyles.body)
+          .letterSpacing(1.2)
+          .backgroundColor(Color.Transparent)
+          .padding({ left: 12, right: 0 })
+          .height(this.fieldHeight())
+          .layoutWeight(1)
+          .maxLength(11)
+          .onChange((value: string) => {
+            const digits = DeviceIdentity.normalize(value);
+            this.idInput = digits.length > 9 ? digits.substring(0, 9) : digits;
+          })
+
+        Stack() {
+          AppIcon({ name: 'copy', iconSize: 17, color: C.text3(this.isDark), strokeWidth: 1.8 })
+        }
+        .width(36)
+        .height(36)
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => this.pasteCode())
+      }
+      .width('100%')
+      .height(this.fieldHeight())
+      .margin({ top: 6 })
+      .borderRadius(C.radiusSmall)
+      .backgroundColor(C.card(this.isDark))
+      .border({ width: 0.8, color: C.lineStrong(this.isDark) })
+
+      Text(this.tr('在主机端可以查看 9 位设备码'))
+        .fontSize(TextStyles.caption)
+        .fontColor(C.text3(this.isDark))
+        .width('100%')
+        .margin({ top: 6 })
+
+      Column() {
+        this.fieldLabel('访问密码')
+      }
+      .width('100%')
+      .margin({ top: 18 })
+
+      Row() {
+        TextInput({ placeholder: this.tr('访问密码'), text: this.accessCode })
+          .placeholderColor(C.text3(this.isDark))
+          .fontColor(C.text(this.isDark))
+          .fontSize(TextStyles.body)
+          .backgroundColor(Color.Transparent)
+          .padding({ left: 12, right: 0 })
+          .height(this.fieldHeight())
+          .layoutWeight(1)
+          .type(this.showAccess ? InputType.Normal : InputType.Password)
+          .showPasswordIcon(false)
+          .onChange((value: string) => {
+            this.accessCode = value;
+          })
+
+        Stack() {
+          AppIcon({
+            name: this.showAccess ? 'eye' : 'eyeOff',
+            iconSize: 17,
+            color: C.text3(this.isDark),
+            strokeWidth: 1.8
+          })
+        }
+        .width(36)
+        .height(36)
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => {
+          this.showAccess = !this.showAccess;
+        })
+      }
+      .width('100%')
+      .height(this.fieldHeight())
+      .margin({ top: 6 })
+      .borderRadius(C.radiusSmall)
+      .backgroundColor(C.card(this.isDark))
+      .border({ width: 0.8, color: C.lineStrong(this.isDark) })
+
+      Divider()
+        .strokeWidth(0.5)
+        .color(C.line(this.isDark))
+        .margin({ top: 18 })
+
+      Row({ space: 12 }) {
+        Column({ space: 2 }) {
+          Text(this.tr('仅观看'))
+            .fontSize(TextStyles.body2 + 1)
+            .fontColor(C.text(this.isDark))
+          Text(this.tr('只看画面，不发送操作'))
+            .fontSize(TextStyles.caption)
+            .fontColor(C.text3(this.isDark))
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+
+        Toggle({ type: ToggleType.Switch, isOn: this.viewOnly })
+          .selectedColor(C.ink(this.isDark))
+          .switchPointColor(C.inkFg(this.isDark))
+          .width(44)
+          .height(26)
+          .onChange((value: boolean) => {
+            this.viewOnly = value;
+          })
+      }
+      .width('100%')
+      .padding({ top: 12, bottom: 12 })
+
+      Row({ space: 12 }) {
+        Column({ space: 2 }) {
+          Text(this.tr('记住访问密码'))
+            .fontSize(TextStyles.body2 + 1)
+            .fontColor(C.text(this.isDark))
+          Text(this.tr('下次打开时自动填入'))
+            .fontSize(TextStyles.caption)
+            .fontColor(C.text3(this.isDark))
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+
+        Toggle({ type: ToggleType.Switch, isOn: this.remember })
+          .selectedColor(C.ink(this.isDark))
+          .switchPointColor(C.inkFg(this.isDark))
+          .width(44)
+          .height(26)
+          .onChange((value: boolean) => {
+            if (value !== this.remember) {
+              this.toggleRemember();
+            }
+          })
+      }
+      .width('100%')
+      .padding({ bottom: 12 })
+
+      if (this.wide()) {
+        Row() {
+          Blank()
+          Column() {
+            GradientButton({
+              label: '连接',
+              buttonHeight: 34,
+              isEnabled: this.ready(),
+              isDark: this.isDark,
+              onTap: () => this.submit()
+            })
+          }
+          .width(104)
+        }
+        .width('100%')
+        .margin({ top: 6 })
+      } else {
+        GradientButton({
+          label: '连接',
+          buttonHeight: 44,
+          isEnabled: this.ready(),
+          isDark: this.isDark,
+          onTap: () => this.submit()
+        })
+          .margin({ top: 6 })
+      }
+    }
+    .width('100%')
+    .padding(18)
+    .borderRadius(Layout.cardRadius())
+    .backgroundColor(C.card(this.isDark))
+    .border({ width: 0.8, color: C.line(this.isDark) })
+  }
+
+  @Builder
   historyRow(entry: HistoryEntry) {
     Row({ space: 12 }) {
       Stack() {
-        AppIcon({ name: 'monitor', iconSize: 22, color: C.text2(this.isDark), strokeWidth: 1.7 })
+        AppIcon({ name: 'monitor', iconSize: 19, color: C.text2(this.isDark), strokeWidth: 1.7 })
       }
-      .width(44)
-      .height(44)
-      .borderRadius(8)
+      .width(32)
+      .height(32)
+      .borderRadius(C.radiusSmall)
       .backgroundColor(C.fill(this.isDark))
-      .border({ width: 0.6, color: C.line(this.isDark) })
-      .clip(true)
 
-      Column({ space: 4 }) {
+      Column({ space: 3 }) {
         Text(entry.deviceName.length > 0 ? entry.deviceName : this.tr('远程设备'))
-          .fontSize(TextStyles.body)
+          .fontSize(TextStyles.body2 + 1)
           .fontWeight(FontWeight.Medium)
           .fontColor(C.text(this.isDark))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
 
-        Row({ space: 7 }) {
+        Row({ space: 6 }) {
           Text(DeviceIdentity.format(entry.deviceId))
-            .fontSize(TextStyles.body2)
+            .fontSize(TextStyles.caption)
             .fontColor(C.text3(this.isDark))
 
           if (entry.accessCode.length === 0) {
-            Row({ space: 3 }) {
-              AppIcon({ name: 'lock', iconSize: 9, color: C.text2(this.isDark), strokeWidth: 2.2 })
-              Text(this.tr('免密'))
-                .fontSize(10)
-                .fontColor(C.text2(this.isDark))
-            }
-            .padding({ left: 5, right: 5, top: 1, bottom: 1 })
-            .borderRadius(4)
-            .backgroundColor(C.fill(this.isDark))
+            Text(this.tr('免密'))
+              .fontSize(10)
+              .fontColor(C.text2(this.isDark))
+              .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+              .borderRadius(4)
+              .backgroundColor(C.fill(this.isDark))
           }
         }
       }
@@ -153,20 +337,79 @@ export struct ConnectView {
       .layoutWeight(1)
 
       Stack() {
-        AppIcon({ name: 'x', iconSize: 16, color: C.text3(this.isDark), strokeWidth: 2 })
+        AppIcon({ name: 'x', iconSize: 14, color: C.text3(this.isDark), strokeWidth: 2 })
       }
-      .width(34)
-      .height(34)
+      .width(32)
+      .height(32)
+      .borderRadius(C.radiusSmall)
+      .hoverEffect(HoverEffect.Highlight)
       .onClick(() => this.onRemoveHistory(entry))
     }
     .width('100%')
-    .height(72)
+    .height(56)
     .padding({ left: 14, right: 8 })
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(() => {
       this.idInput = entry.deviceId;
       this.accessCode = entry.accessCode;
       this.onConnect(entry.deviceId, entry.accessCode, entry.accessCode.length === 0, false);
     })
+  }
+
+  @Builder
+  historySection() {
+    Column() {
+      Row() {
+        Text(this.tr('最近连接'))
+          .fontSize(TextStyles.body2)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C.text2(this.isDark))
+        Blank()
+        if (this.history.length > 0) {
+          Text(this.tr('清空'))
+            .fontSize(TextStyles.caption)
+            .fontColor(C.brandInk(this.isDark))
+            .padding({ left: 8, right: 2, top: 4, bottom: 4 })
+            .onClick(() => this.onClearHistory())
+        }
+      }
+      .width('100%')
+      .height(28)
+      .margin({ bottom: 6 })
+
+      if (this.history.length === 0) {
+        Column({ space: 8 }) {
+          AppIcon({ name: 'history', iconSize: 24, color: C.text4(this.isDark), strokeWidth: 1.6 })
+          Text(this.tr('暂无连接记录'))
+            .fontSize(TextStyles.body2)
+            .fontColor(C.text3(this.isDark))
+        }
+        .width('100%')
+        .height(136)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(Layout.cardRadius())
+        .backgroundColor(C.card(this.isDark))
+        .border({ width: 0.8, color: C.line(this.isDark) })
+      } else {
+        Column() {
+          ForEach(this.history, (entry: HistoryEntry, index: number) => {
+            this.historyRow(entry)
+            if (index < this.history.length - 1) {
+              Divider()
+                .strokeWidth(0.5)
+                .color(C.line(this.isDark))
+                .margin({ left: 64, right: 14 })
+            }
+          }, (entry: HistoryEntry) => entry.deviceId + '|' + entry.accessCode + '|' + entry.sameAccount)
+        }
+        .width('100%')
+        .borderRadius(Layout.cardRadius())
+        .backgroundColor(C.card(this.isDark))
+        .border({ width: 0.8, color: C.line(this.isDark) })
+        .clip(true)
+      }
+    }
+    .width('100%')
   }
 
   build() {
@@ -177,210 +420,46 @@ export struct ConnectView {
         vpWidth: this.vpWidth,
         topInset: Layout.topInset(this.vpWidth),
         trailing: (): void => {
-          this.scanAction()
+          IconButton({
+            icon: 'qr',
+            buttonSize: 36,
+            iconSize: 20,
+            fg: C.text2(this.isDark),
+            onTap: () => this.onScan()
+          })
         }
       })
 
       Scroll() {
         Row() {
-          Column() {
-            Column({ space: 12 }) {
-              // ---- Device code -------------------------------------------------
-              Row() {
-                TextInput({ placeholder: this.tr('9位设备码'), text: this.pretty(this.idInput) })
-                  .placeholderColor(C.text3(this.isDark))
-                  .fontColor(C.text(this.isDark))
-                  .fontSize(TextStyles.body)
-                  .letterSpacing(1.6)
-                  .backgroundColor(Color.Transparent)
-                  .padding({ left: 16, right: 0 })
-                  .height(56)
-                  .layoutWeight(1)
-                  .maxLength(11)
-                  .onChange((value: string) => {
-                    const digits = DeviceIdentity.normalize(value);
-                    this.idInput = digits.length > 9 ? digits.substring(0, 9) : digits;
-                  })
-
-                Stack() {
-                  AppIcon({ name: 'copy', iconSize: 19, color: C.text3(this.isDark), strokeWidth: 1.8 })
-                }
-                .width(48)
-                .height(56)
-                .onClick(() => this.pasteCode())
-              }
-              .width('100%')
-              .height(56)
-              .borderRadius(10)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-
-              // ---- Access code -------------------------------------------------
-              Row() {
-                TextInput({ placeholder: this.tr('访问密码'), text: this.accessCode })
-                  .placeholderColor(C.text3(this.isDark))
-                  .fontColor(C.text(this.isDark))
-                  .fontSize(TextStyles.body)
-                  .backgroundColor(Color.Transparent)
-                  .padding({ left: 16, right: 0 })
-                  .height(56)
-                  .layoutWeight(1)
-                  .type(this.showAccess ? InputType.Normal : InputType.Password)
-                  .showPasswordIcon(false)
-                  .onChange((value: string) => {
-                    this.accessCode = value;
-                  })
-
-                Stack() {
-                  AppIcon({
-                    name: this.showAccess ? 'eye' : 'eyeOff',
-                    iconSize: 19,
-                    color: C.text3(this.isDark),
-                    strokeWidth: 1.8
-                  })
-                }
-                .width(48)
-                .height(56)
-                .onClick(() => {
-                  this.showAccess = !this.showAccess;
-                })
-              }
-              .width('100%')
-              .height(52)
-              .borderRadius(10)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-
-              // ---- View only + access-code lock --------------------------------
-              Row() {
-                Row({ space: 6 }) {
-                  AppIcon({
-                    name: 'eye',
-                    iconSize: 15,
-                    color: this.viewOnly ? C.text(this.isDark) : C.text3(this.isDark),
-                    strokeWidth: 1.8
-                  })
-                  Text(this.tr('仅观看'))
-                    .fontSize(TextStyles.body2)
-                    .fontColor(this.viewOnly ? C.text(this.isDark) : C.text2(this.isDark))
-                }
-                .height(38)
-                .padding({ left: 12, right: 14 })
-                .borderRadius(8)
-                .backgroundColor(this.viewOnly ? C.inkSoft(this.isDark) : Color.Transparent)
-                .border({
-                  width: 0.6,
-                  color: this.viewOnly ? C.text2(this.isDark) : C.lineStrong(this.isDark)
-                })
-                .onClick(() => {
-                  this.viewOnly = !this.viewOnly;
-                })
-
-                Blank()
-
-                Stack() {
-                  AppIcon({
-                    name: this.remember ? 'lock' : 'unlock',
-                    iconSize: 16,
-                    color: this.remember ? C.text2(this.isDark) : C.text3(this.isDark),
-                    strokeWidth: 1.9
-                  })
-                }
-                .width(40)
-                .height(38)
-                .borderRadius(8)
-                .backgroundColor(this.remember ? C.inkSoft(this.isDark) : Color.Transparent)
-                .border({ width: 0.6, color: this.remember ? C.text2(this.isDark) : C.lineStrong(this.isDark) })
-                .onClick(() => this.toggleRemember())
-              }
-              .width('100%')
-
-              // ---- Primary action ----------------------------------------------
-              Row({ space: 10 }) {
-                Text(this.tr('立即连接'))
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(C.inkFg(this.isDark))
-                  .letterSpacing(0.2)
-                  .layoutWeight(1)
-                AppIcon({
-                  name: 'arrowRight',
-                  iconSize: 18,
-                  color: C.inkFg(this.isDark),
-                  strokeWidth: 2
-                })
-              }
-              .width('100%')
-              .height(52)
-              .padding({ left: 18, right: 16 })
-              .borderRadius(10)
-              .backgroundColor(C.ink(this.isDark))
-              .onClick(() => this.submit())
-            }
-            .width('100%')
-            .padding(16)
-            .borderRadius(C.radius)
-            .backgroundColor(C.card(this.isDark))
-            .border({ width: 0.6, color: C.line(this.isDark) })
-            .margin({ top: 4 })
-
-            // ---- Recent connections ----------------------------------------------
-            Row({ space: 10 }) {
-              Text(this.tr('最近连接'))
-                .fontSize(12)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(C.text3(this.isDark))
-                .letterSpacing(1.1)
-              Row()
-                .height(0.5)
-                .layoutWeight(1)
-                .backgroundColor(C.line(this.isDark))
-            }
-            .width('100%')
-            .height(26)
-            .margin({ top: 26, bottom: 10 })
-
-            if (this.history.length === 0) {
-              Column({ space: 6 }) {
-                AppIcon({ name: 'history', iconSize: 22, color: C.text4(this.isDark), strokeWidth: 1.8 })
-                Text(this.tr('暂无连接记录'))
-                  .fontSize(TextStyles.body2)
-                  .fontColor(C.text3(this.isDark))
-              }
-              .width('100%')
-              .height(104)
-              .justifyContent(FlexAlign.Center)
-              .borderRadius(C.radius)
-              .backgroundColor(C.card(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-            } else {
+          if (this.wide()) {
+            Row({ space: 20 }) {
               Column() {
-                ForEach(this.history, (entry: HistoryEntry, index: number) => {
-                  this.historyRow(entry)
-                  if (index < this.history.length - 1) {
-                    Divider()
-                      .strokeWidth(0.5)
-                      .color(C.line(this.isDark))
-                      .margin({ left: 72, right: 14 })
-                  }
-                }, (entry: HistoryEntry) => entry.deviceId + '|' + entry.accessCode + '|' + entry.sameAccount)
+                this.formCard()
               }
-              .width('100%')
-              .borderRadius(C.radius)
-              .backgroundColor(C.card(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-              .clip(true)
-            }
+              .width(400)
 
-            Column()
-              .width('100%')
-              .height(124)
+              Column() {
+                this.historySection()
+              }
+              .layoutWeight(1)
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Top)
+          } else {
+            Column() {
+              this.formCard()
+              Column() {
+                this.historySection()
+              }
+              .margin({ top: 24 })
+            }
+            .width('100%')
           }
-          .width('100%')
-          .constraintSize({ maxWidth: Layout.formMax(this.vpWidth) })
-          .padding({ left: C.pagePadding, right: C.pagePadding, top: 12 })
         }
         .width('100%')
+        .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
+        .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 8, bottom: Layout.isDesktopForm() ? 48 : 24 })
         .justifyContent(FlexAlign.Center)
       }
       .scrollBar(BarState.Off)
@@ -392,16 +471,5 @@ export struct ConnectView {
     .width('100%')
     .height('100%')
     .linearGradient({ angle: 180, colors: C.pageGradient(this.isDark) })
-  }
-
-  @Builder
-  scanAction() {
-    Stack() {
-      AppIcon({ name: 'qr', iconSize: 21, color: C.text(this.isDark), strokeWidth: 1.8 })
-    }
-    .width(40)
-    .height(40)
-    .margin({ right: 2 })
-    .onClick(() => this.onScan())
   }
 }

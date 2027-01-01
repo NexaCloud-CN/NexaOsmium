@@ -8,10 +8,10 @@
 - Versão do cliente: **1.1.0**
 - Versão do núcleo: **1.3.1.0**
 - Versão do protocolo: **1.3.1.0**
-- GitHub oficial: [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- GitHub oficial: [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - Website oficial: nenhum
 - Operação e manutenção: **NexaCloud** (aplicação) · **Osmium Team** (núcleo)
-- Comentários e ajuda: **support@nexacloud.cn** ou [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- Comentários e ajuda: **support@nexacloud.cn** ou [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - Licença: **Licença Não Comercial NexaOsmium 1.0** (ver [LICENSE](LICENSE))
 - Projeto participante na **SinoFlare NorthStar Initiative**
 
@@ -56,9 +56,9 @@
 13. Os separadores podem ser alternados por deslize horizontal; a navegação inferior permanece fixa e sincroniza o estado selecionado em tempo real; o conteúdo evita automaticamente a área de gestos do sistema.
 14. Adicionada a página de deteção «Pressão da caneta» (Definições → Controlos e entrada): identifica a fonte de entrada da caneta através de eventos táteis ArkUI, mostra em tempo real a percentagem de pressão, o pico, a pressão em bruto (0–65535), a inclinação X/Y e as coordenadas, ajustando a espessura do traço conforme a pressão; a entrada com o dedo desenha normalmente e indica que não foi detetada caneta. Como o protocolo de streaming do Osmium não tem campo de pressão, atualmente a deteção e apresentação são apenas locais.
 15. Redesenho visual e de interação: removidas a animação de arranque e a página de boas-vindas; introduzido o sistema de design carvão quente / papel quente com laranja brasa e redesenhados o logótipo geométrico «N» e o conjunto de ícones; reconstruídas a folha de ações do dispositivo («Ligar ao dispositivo» como ação principal + ações secundárias agrupadas), a barra lateral e a barra superior; refeitos o HUD da sessão, o centro de controlo, a barra de ferramentas inferior, a barra de entrada de teclado e os ecrãs de ligação / erro / desligação; a entrada «Captura de ecrã» não implementada foi substituída por «Atualizar» (voltar a pedir fotogramas-chave ao anfitrião); removidos os interruptores fictícios de microfone / área de transferência sem implementação no protocolo; destaques dos interruptores das Definições unificados em laranja brasa; removidos os azuis frios codificados nas páginas.
-16. Terceiro redesenho visual «Ink & Paper»: removidos por completo o laranja brasa e outros destaques saturados e gradientes; a interface passou a um layout editorial monocromático; as ações principais foram unificadas em botões planos de inversão de tinta (texto alinhado à esquerda + seta final; fundo marfim no tema escuro, quase preto no tema claro); cartões e painéis ajustados a raios de 10–12 com contornos finos; interruptores, deslizadores, controlos segmentados, botões de opção, indicadores de passos e estados ativos da navegação passaram a tinta neutra; avisos de erro / sucesso convertidos em barras neutras com contorno e ícones semânticos suaves; Definições, Eu, Acerca de, Início de sessão, Registo, Recuperar palavra-passe, 2FA, Chaves de acesso, Bloqueio, Leitura de QR, Anfitrião, Pressão da caneta e Centro de mensagens convertidos para monocromático; ligações do GitHub em «Acerca de» e na ajuda atualizadas para `github.com/NexaCloud-CN/NexaOsmium`.
+16. Terceiro redesenho visual «Ink & Paper»: removidos por completo o laranja brasa e outros destaques saturados e gradientes; a interface passou a um layout editorial monocromático; as ações principais foram unificadas em botões planos de inversão de tinta (texto alinhado à esquerda + seta final; fundo marfim no tema escuro, quase preto no tema claro); cartões e painéis ajustados a raios de 10–12 com contornos finos; interruptores, deslizadores, controlos segmentados, botões de opção, indicadores de passos e estados ativos da navegação passaram a tinta neutra; avisos de erro / sucesso convertidos em barras neutras com contorno e ícones semânticos suaves; Definições, Eu, Acerca de, Início de sessão, Registo, Recuperar palavra-passe, 2FA, Chaves de acesso, Bloqueio, Leitura de QR, Anfitrião, Pressão da caneta e Centro de mensagens convertidos para monocromático; ligações do GitHub em «Acerca de» e na ajuda atualizadas para `github.com/nexacloud-cn/nexaosmium`.
 17. Atualização da licença e da documentação: mudança de MIT para a **Licença Não Comercial NexaOsmium 1.0** (uso, modificação e redistribuição não comerciais permitidos mediante manutenção dos avisos; publicação ou distribuição através de lojas de aplicações, mercados, gestores de pacotes, sites de partilha de software ou canais semelhantes proibida sem autorização escrita separada da NexaCloud; em caso de conflito, a restrição adicional prevalece sobre qualquer outra cláusula). Adicionado um README multilingue com inglês por predefinição e 10 idiomas, e atualizados a página Acerca de e os textos de licença multilingues na aplicação.
-18. Atualização das informações do projeto: o repositório oficial passa a ser github.com/NexaCloud-CN/NexaOsmium; esclarecido que o NexaOsmium é um projeto comunitário de terceiros para o Osmium que visa ser o melhor cliente Osmium para HarmonyOS NEXT, que a aplicação é operada e mantida pela NexaCloud, o núcleo é mantido pela Osmium Team e o projeto participa na SinoFlare NorthStar Initiative; removida a entrada do website oficial e adicionada uma caixa de diálogo «Comentários e ajuda» (e-mail para support@nexacloud.cn ou GitHub Issues); adicionada a ligação de apoio Afdian apenas no README (não é mostrada na aplicação); alargada a restrição adicional da licença a APK, HAP, IPA, APPX/MSIX e qualquer outro pacote de instalação, bem como a sites de partilha de software, e esclarecido que é proibido listar em lojas de aplicações sem autorização da NexaCloud.
+18. Atualização das informações do projeto: o repositório oficial passa a ser github.com/nexacloud-cn/nexaosmium; esclarecido que o NexaOsmium é um projeto comunitário de terceiros para o Osmium que visa ser o melhor cliente Osmium para HarmonyOS NEXT, que a aplicação é operada e mantida pela NexaCloud, o núcleo é mantido pela Osmium Team e o projeto participa na SinoFlare NorthStar Initiative; removida a entrada do website oficial e adicionada uma caixa de diálogo «Comentários e ajuda» (e-mail para support@nexacloud.cn ou GitHub Issues); adicionada a ligação de apoio Afdian apenas no README (não é mostrada na aplicação); alargada a restrição adicional da licença a APK, HAP, IPA, APPX/MSIX e qualquer outro pacote de instalação, bem como a sites de partilha de software, e esclarecido que é proibido listar em lojas de aplicações sem autorização da NexaCloud.
 
 ## Ambiente de compilação
 
@@ -105,14 +105,14 @@ docs/                         Documentação do protocolo e do anfitrião
 
 ## Desenvolvimento e operação
 
-- **NexaCloud** — operação e manutenção da aplicação — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — operação e manutenção da aplicação — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — manutenção do núcleo
 - Projeto participante na **SinoFlare NorthStar Initiative**
 
 ## Comentários e ajuda
 
 - E-mail: [support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues: [github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues: [github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - Apoiar o projeto: [Afdian — ifdian.net/a/singapore](https://ifdian.net/a/singapore) (apenas no README, não é mostrado na aplicação)
 
 ## Licença

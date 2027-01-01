@@ -63,9 +63,9 @@ export class Store {
     const fallbackForm = AppStorage.get<string>('deviceForm') ?? 'phone';
     AppStorage.setOrCreate('onboarding_done', Store.getBool('onboarding_done', false));
     AppStorage.setOrCreate('deviceForm', savedForm.length > 0 ? savedForm : fallbackForm);
-
-    // Liquid glass quality tier: 0 off, 1 smooth, 2 balanced, 3 ultra.
-    AppStorage.setOrCreate('glassLevel', Store.getNumber('glassLevel', 2));
+    AppStorage.setOrCreate('uiMode', Store.getString('uiMode', 'auto'));
+    AppStorage.setOrCreate('knockShareEnabled', Store.getBool('knock_share_enabled', false));
+    AppStorage.setOrCreate('pendingShareLink', '');
   }
 
   static setDeviceForm(id: string): void {
@@ -242,7 +242,6 @@ export class Store {
   }
 
   static resetSettings(): void {
-    Store.setNumber('glassLevel', 2);
     Store.setString('themeMode', 'system');
     Store.setNumber('fps', 60);
     Store.setString('resolution', '1080p');

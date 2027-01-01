@@ -4,9 +4,9 @@ import { Layout } from '../common/Layout';
 import { T } from '../common/I18n';
 
 /**
- * Full-width app bar used by the four root tabs. The band owns the horizontal
- * background while the inner row is clamped to the reading width, so tablets
- * keep the title aligned with the content column.
+ * Page title row shared by the four root views. On desktop it aligns with the
+ * content column and drops the mobile status-bar inset, because the shell's
+ * title bar already handles the window chrome.
  */
 @Component
 export struct PageHeader {
@@ -30,51 +30,47 @@ export struct PageHeader {
     return T.tl(key, this.lang);
   }
 
+  private effectiveInset(): number {
+    return Layout.isDesktopForm() ? 0 : this.topInset;
+  }
+
   build() {
     Row() {
-      Row() {
-        Row({ space: 12 }) {
-          if (this.showAvatar) {
-            Stack() {
-              Stack() {
-                AppIcon({ name: 'user', iconSize: 16, color: C.text2(this.isDark), strokeWidth: 1.8 })
-              }
-              .width(32)
-              .height(32)
-              .borderRadius(16)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.7, color: C.line(this.isDark) })
-            }
-            .width(38)
-            .height(38)
-            .onClick(() => this.onAvatar())
+      Row({ space: 12 }) {
+        if (this.showAvatar && !Layout.isDesktopForm()) {
+          Stack() {
+            AppIcon({ name: 'user', iconSize: 16, color: C.text2(this.isDark), strokeWidth: 1.8 })
           }
-
-          Text(this.tr(this.title))
-            .fontSize(23)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C.text(this.isDark))
-            .letterSpacing(-0.3)
-            .maxLines(1)
+          .width(34)
+          .height(34)
+          .borderRadius(17)
+          .backgroundColor(C.fill(this.isDark))
+          .onClick(() => this.onAvatar())
         }
-        .layoutWeight(1)
 
-        this.trailing()
+        Text(this.tr(this.title))
+          .fontSize(Layout.isDesktopForm() ? 26 : 28)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.text(this.isDark))
+          .letterSpacing(-0.3)
+          .maxLines(1)
       }
-      .width('100%')
-      .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
-      .height(58)
-      .padding({ left: 20, right: 16 })
+      .layoutWeight(1)
+
+      this.trailing()
     }
     .width('100%')
-    .height(58 + this.topInset)
-    .padding({ top: this.topInset })
-    .justifyContent(FlexAlign.Center)
-    .backgroundColor(Color.Transparent)
+    .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
+    .height((Layout.isDesktopForm() ? 66 : 62) + this.effectiveInset())
+    .padding({
+      left: Layout.pagePadding(),
+      right: Layout.pagePadding(),
+      top: this.effectiveInset()
+    })
   }
 }
 
-/** Secondary-page header: back chevron + bold title, no filled surface. */
+/** Secondary-page header: back button + title, aligned to a single column. */
 @Component
 export struct NavHeader {
   @Prop title: string = '';
@@ -89,20 +85,21 @@ export struct NavHeader {
   };
 
   build() {
-    Row({ space: 2 }) {
+    Row({ space: 4 }) {
       Stack() {
-        AppIcon({ name: 'arrowLeft', iconSize: 22, color: C.text(this.isDark), strokeWidth: 2 })
+        AppIcon({ name: 'arrowLeft', iconSize: 20, color: C.text(this.isDark), strokeWidth: 2 })
       }
-      .width(40)
-      .height(40)
-      .margin({ left: -10 })
+      .width(36)
+      .height(36)
+      .borderRadius(C.radiusSmall)
+      .margin({ left: -8 })
+      .hoverEffect(HoverEffect.Highlight)
       .onClick(() => this.onBack())
 
       Text(this.tr(this.title))
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
         .fontColor(C.text(this.isDark))
-        .letterSpacing(-0.2)
         .maxLines(1)
 
       Blank()
@@ -116,9 +113,9 @@ export struct NavHeader {
 export struct Avatar {
   @Prop label: string = 'O';
   @Prop avatarSize: number = 44;
-  @Prop from: ResourceColor = '#2C2B27';
-  @Prop to: ResourceColor = '#2C2B27';
-  @Prop fg: ResourceColor = '#ECE8DD';
+  @Prop from: ResourceColor = '#0A59F7';
+  @Prop to: ResourceColor = '#0A59F7';
+  @Prop fg: ResourceColor = '#FFFFFF';
   @Prop ring: boolean = false;
   @Prop useIcon: boolean = false;
 
@@ -146,6 +143,7 @@ export struct Avatar {
   }
 }
 
+/** Settings-style section label. Quiet, left aligned, no rule across the page. */
 @Component
 export struct SectionHeader {
   @Prop title: string = '';
@@ -161,38 +159,34 @@ export struct SectionHeader {
   };
 
   build() {
-    Row({ space: 10 }) {
+    Row({ space: 8 }) {
       Text(this.tr(this.title))
-        .fontSize(12)
+        .fontSize(TextStyles.body2)
         .fontWeight(FontWeight.Medium)
         .fontColor(C.text3(this.isDark))
-        .letterSpacing(1.1)
 
-      Row()
-        .height(0.5)
-        .layoutWeight(1)
-        .backgroundColor(C.line(this.isDark))
+      Blank()
 
       if (this.action.length > 0) {
         Text(this.tr(this.action))
           .fontSize(TextStyles.caption)
           .fontWeight(FontWeight.Medium)
-          .fontColor(C.text2(this.isDark))
+          .fontColor(C.brandInk(this.isDark))
           .padding({ left: 8, right: 0, top: 4, bottom: 4 })
           .onClick(() => this.onAction())
       }
     }
     .width('100%')
-    .height(26)
-    .margin({ bottom: 10 })
+    .height(28)
+    .margin({ bottom: 6 })
   }
 }
 
 @Component
 export struct Pill {
   @Prop text: string = '';
-  @Prop fg: ResourceColor = '#85827A';
-  @Prop bg: ResourceColor = '#262521';
+  @Prop fg: ResourceColor = '#8A8A8A';
+  @Prop bg: ResourceColor = '#EDEDED';
   @Prop icon: string = '';
   @Prop dot: boolean = false;
   @StorageLink('lang') lang: string = 'zh-Hans';
@@ -226,33 +220,42 @@ export struct Pill {
 @Component
 export struct IconButton {
   @Prop icon: string = 'more';
-  @Prop buttonSize: number = 40;
-  @Prop iconSize: number = 22;
-  @Prop fg: ResourceColor = '#171613';
+  @Prop buttonSize: number = 32;
+  @Prop iconSize: number = 19;
+  @Prop fg: ResourceColor = '#1B1B1B';
   @Prop bg: ResourceColor = '#00000000';
   @Prop strokeWidth: number = 1.8;
   onTap: () => void = () => {
   };
 
+  private hitSize(): number {
+    if (!Layout.isDesktopForm() && this.buttonSize < 40) {
+      return 40;
+    }
+    return this.buttonSize;
+  }
+
   build() {
     Stack() {
       AppIcon({ name: this.icon, iconSize: this.iconSize, color: this.fg, strokeWidth: this.strokeWidth })
     }
-    .width(this.buttonSize)
-    .height(this.buttonSize)
-    .borderRadius(this.buttonSize / 2)
+    .width(this.hitSize())
+    .height(this.hitSize())
+    .borderRadius(C.radiusSmall)
     .backgroundColor(this.bg)
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(() => this.onTap())
   }
 }
 
+/** Primary action: accent fill, 8vp radius, HarmonyOS 44vp touch height. */
 @Component
 export struct GradientButton {
   @Prop label: string = '';
   @Prop icon: string = '';
-  @Prop from: ResourceColor = '#1B1A17';
-  @Prop to: ResourceColor = '#1B1A17';
-  @Prop buttonHeight: number = 50;
+  @Prop from: ResourceColor = '#0A59F7';
+  @Prop to: ResourceColor = '#0A59F7';
+  @Prop buttonHeight: number = 40;
   @Prop isEnabled: boolean = true;
   @Prop loading: boolean = false;
   @Prop isDark: boolean = false;
@@ -269,8 +272,8 @@ export struct GradientButton {
     Row({ space: 7 }) {
       if (this.loading) {
         LoadingProgress()
-          .width(19)
-          .height(19)
+          .width(18)
+          .height(18)
           .color(this.isEnabled ? C.inkFg(this.isDark) : C.text3(this.isDark))
       } else if (this.icon.length > 0) {
         AppIcon({
@@ -281,16 +284,16 @@ export struct GradientButton {
         })
       }
       Text(this.tr(this.loading ? '请稍候' : this.label))
-        .fontSize(16)
+        .fontSize(TextStyles.body)
         .fontWeight(FontWeight.Medium)
         .fontColor(this.isEnabled && !this.loading ? C.inkFg(this.isDark) : C.text3(this.isDark))
-        .letterSpacing(0.2)
     }
     .justifyContent(FlexAlign.Center)
     .width('100%')
     .height(this.buttonHeight)
-    .borderRadius(10)
+    .borderRadius(C.radiusSmall)
     .backgroundColor(this.isEnabled && !this.loading ? C.ink(this.isDark) : C.fill(this.isDark))
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(() => {
       if (this.isEnabled && !this.loading) {
         this.onTap();
@@ -318,34 +321,27 @@ export struct EmptyState {
 
   build() {
     Column({ space: 0 }) {
-      Stack() {
-        AppIcon({
-          name: this.icon,
-          iconSize: 25,
-          color: C.text2(this.isDark),
-          strokeWidth: 1.6
-        })
-      }
-      .width(52)
-      .height(52)
-      .borderRadius(12)
-      .backgroundColor(C.fill(this.isDark))
-      .border({ width: 0.7, color: C.line(this.isDark) })
+      AppIcon({
+        name: this.icon,
+        iconSize: 30,
+        color: C.text3(this.isDark),
+        strokeWidth: 1.5
+      })
 
       Text(this.tr(this.title))
-        .fontSize(17)
+        .fontSize(TextStyles.body)
         .fontWeight(FontWeight.Medium)
         .fontColor(C.text(this.isDark))
-        .margin({ top: 16 })
+        .margin({ top: 14 })
 
       if (this.subtitle.length > 0) {
         Text(this.tr(this.subtitle))
-          .fontSize(TextStyles.body2)
+          .fontSize(TextStyles.caption)
           .fontColor(C.text3(this.isDark))
           .textAlign(TextAlign.Center)
-          .lineHeight(22)
+          .lineHeight(20)
           .maxLines(3)
-          .margin({ top: 8 })
+          .margin({ top: 6 })
           .padding({ left: 8, right: 8 })
       }
 
@@ -354,19 +350,20 @@ export struct EmptyState {
           .fontSize(TextStyles.body2)
           .fontWeight(FontWeight.Medium)
           .fontColor(C.inkFg(this.isDark))
-          .height(40)
-          .padding({ left: 20, right: 20 })
+          .height(36)
+          .padding({ left: 18, right: 18 })
           .backgroundColor(C.ink(this.isDark))
-          .borderRadius(8)
-          .margin({ top: 20 })
+          .borderRadius(C.radiusSmall)
+          .margin({ top: 18 })
+          .hoverEffect(HoverEffect.Highlight)
           .onClick(() => this.onAction())
       }
     }
     .width('100%')
-    .padding({ left: 22, right: 22, top: 30, bottom: 30 })
-    .borderRadius(C.radius)
+    .padding({ left: 24, right: 24, top: 32, bottom: 32 })
+    .borderRadius(Layout.cardRadius())
     .backgroundColor(C.card(this.isDark))
-    .border({ width: 0.7, color: C.line(this.isDark) })
+    .border({ width: 0.8, color: C.line(this.isDark) })
   }
 }
 
@@ -409,7 +406,7 @@ export struct DividerLine {
   }
 }
 
-/** Android-style switch row: 56vp, 20vp icon, title, switch. */
+/** Settings row with icon, title, optional description and a switch. */
 @Component
 export struct ToggleRow {
   @Prop icon: string = 'settings';
@@ -431,24 +428,40 @@ export struct ToggleRow {
   build() {
     Column() {
       Row({ space: 14 }) {
-        AppIcon({ name: this.icon, iconSize: 20, color: C.text2(this.isDark), strokeWidth: 1.8 })
+        AppIcon({ name: this.icon, iconSize: 20, color: C.text2(this.isDark), strokeWidth: 1.7 })
 
-        Text(this.tr(this.title))
-          .fontSize(TextStyles.body)
-          .fontColor(C.text(this.isDark))
-          .layoutWeight(1)
-          .maxLines(1)
+        Column({ space: 2 }) {
+          Text(this.tr(this.title))
+            .fontSize(TextStyles.body)
+            .fontColor(C.text(this.isDark))
+            .maxLines(1)
+            .width('100%')
+          if (this.subtitle.length > 0) {
+            Text(this.tr(this.subtitle))
+              .fontSize(TextStyles.caption)
+              .fontColor(C.text3(this.isDark))
+              .maxLines(2)
+              .lineHeight(17)
+              .width('100%')
+          }
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
 
         Toggle({ type: ToggleType.Switch, isOn: this.isOn })
           .selectedColor(C.ink(this.isDark))
           .switchPointColor(C.inkFg(this.isDark))
-          .width(48)
-          .height(28)
+          .width(44)
+          .height(26)
           .onChange((value: boolean) => this.onToggle(value))
       }
       .width('100%')
-      .height(this.subtitle.length > 0 ? 62 : 56)
-      .padding({ left: 16, right: 14 })
+      .constraintSize({
+        minHeight: this.subtitle.length > 0
+          ? (Layout.isDesktopForm() ? 62 : 68)
+          : (Layout.isDesktopForm() ? 48 : 54)
+      })
+      .padding({ left: 16, right: 16, top: 8, bottom: 8 })
 
       if (this.showDivider) {
         Divider()
@@ -461,7 +474,7 @@ export struct ToggleRow {
   }
 }
 
-/** Android-style value row: icon, title, trailing value + chevron. */
+/** Settings row: icon, title, value and a chevron. */
 @Component
 export struct ValueRow {
   @Prop icon: string = 'settings';
@@ -483,19 +496,18 @@ export struct ValueRow {
 
   build() {
     Column() {
-      Row({ space: 12 }) {
+      Row({ space: 14 }) {
         AppIcon({
           name: this.icon,
           iconSize: 20,
           color: this.danger ? C.red : C.text2(this.isDark),
-          strokeWidth: 1.8
+          strokeWidth: 1.7
         })
 
         Text(this.tr(this.title))
           .fontSize(TextStyles.body)
           .fontColor(this.danger ? C.red : C.text(this.isDark))
           .flexShrink(0)
-          .constraintSize({ maxWidth: '58%' })
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
 
@@ -511,15 +523,14 @@ export struct ValueRow {
           Blank()
         }
 
-        if (this.danger) {
-          // destructive rows have no chevron
-        } else if (this.showChevron) {
-          AppIcon({ name: 'chevronRight', iconSize: 17, color: C.text4(this.isDark), strokeWidth: 2 })
+        if (!this.danger && this.showChevron) {
+          AppIcon({ name: 'chevronRight', iconSize: 16, color: C.text4(this.isDark), strokeWidth: 1.8 })
         }
       }
       .width('100%')
-      .height(56)
+      .height(Layout.isDesktopForm() ? 48 : 54)
       .padding({ left: 16, right: 14 })
+      .hoverEffect(HoverEffect.Highlight)
       .onClick(() => this.onTap())
 
       if (this.showDivider) {
@@ -556,7 +567,7 @@ export struct SliderRow {
   build() {
     Column({ space: 4 }) {
       Row({ space: 14 }) {
-        AppIcon({ name: this.icon, iconSize: 20, color: C.text2(this.isDark), strokeWidth: 1.8 })
+        AppIcon({ name: this.icon, iconSize: 20, color: C.text2(this.isDark), strokeWidth: 1.7 })
 
         Text(this.tr(this.title))
           .fontSize(TextStyles.body)
@@ -577,8 +588,8 @@ export struct SliderRow {
         style: SliderStyle.OutSet
       })
         .width('100%')
-        .selectedColor(C.text(this.isDark))
-        .blockColor(C.text(this.isDark))
+        .selectedColor(C.ink(this.isDark))
+        .blockColor(C.ink(this.isDark))
         .trackColor(C.fillStrong(this.isDark))
         .onChange((next: number) => this.onValue(next))
     }

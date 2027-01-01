@@ -1251,7 +1251,7 @@ struct SessionPage {
         }
         .width(310)
         .padding(22)
-        .borderRadius(14)
+        .borderRadius(C.radius)
         .backgroundColor(SessionC.panelSolid)
         .border({ width: 0.8, color: SessionC.stroke })
       }
@@ -1314,7 +1314,7 @@ struct SessionPage {
         }
         .width(300)
         .padding(22)
-        .borderRadius(14)
+        .borderRadius(C.radius)
         .backgroundColor(SessionC.panelSolid)
         .border({ width: 0.8, color: SessionC.stroke })
       }

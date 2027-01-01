@@ -8,10 +8,10 @@
 - クライアントバージョン：**1.1.0**
 - カーネルバージョン：**1.3.1.0**
 - プロトコルバージョン：**1.3.1.0**
-- 公式 GitHub：[github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- 公式 GitHub：[github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - 公式サイト：なし
 - 運営・保守：**NexaCloud**（アプリ本体）· **Osmium Team**（カーネル）
-- フィードバック・ヘルプ：**support@nexacloud.cn** または [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- フィードバック・ヘルプ：**support@nexacloud.cn** または [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - ライセンス：**NexaOsmium 非商用ライセンス 1.0**（[LICENSE](LICENSE) を参照）
 - **SinoFlare NorthStar Initiative** 参加プロジェクト
 
@@ -56,9 +56,9 @@
 13. タブを左右スワイプで切り替え可能に。ボトムナビゲーションは固定され、選択状態とリアルタイム連動。コンテンツ領域はシステムジェスチャー領域を自動回避します。
 14. 「スタイラス筆圧」検出ページを追加（設定 → 操作と入力）：ArkUI タッチイベントでスタイラス入力を識別し、筆圧パーセント、ピーク筆圧、生の筆圧（0–65535）、傾き X/Y、座標をリアルタイム表示し、筆圧に応じてキャンバスの線幅を動的に調整。指入力でも正常に描画でき、スタイラス未検出を通知します。Osmium ストリーミングプロトコルに筆圧フィールドがないため、現在は端末内での検出と表示のみです。
 15. ビジュアルとインタラクションの再設計：スプラッシュアニメーションと初回ウェルカムページを削除。ウォームチャコール / ウォームペーパーとエンバーオレンジのデザインシステムを導入し、幾何学的な「N」ロゴとフルアプリアイコンを再描画。デバイス操作シート（「デバイスに接続」主操作 + グループ化された副操作）、サイドバー、トップバーを再構築。ストリーミングセッション HUD、コントロールセンターパネル、ボトムツールバー、キーボード入力バー、接続 / エラー / 切断画面を作り直し、セッションツールバーで未実装だった「スクリーンショット」を実際に動作する「更新」（ホストへキーフレームを再要求）に置換。プロトコル実装のないマイク / クリップボードのプレースホルダースイッチをコントロールパネルから削除。設定のスイッチアクセントをエンバーオレンジに統一し、各ページに残っていた冷たい青色のハードコードを除去。
-16. 第 3 回ビジュアル再設計「Ink & Paper」：エンバーオレンジなどの高彩度アクセントとグラデーションを完全に廃止し、モノクロ編集レイアウトへ移行。主要アクションはフラットなインク反転ボタン（左揃えテキスト + 末尾矢印、ダークはアイボリー地、ライトはニアブラック地）に統一。カードとシートは 10–12 の角丸に引き締めヘアライン枠を追加。スイッチ、スライダー、セグメントコントロール、ラジオボタン、ステップ表示、ボトムナビのアクティブ状態をすべてニュートラルインクに変更。エラー / 成功表示はニュートラル枠線バー + 低彩度セマンティックアイコンに変更。設定、マイ、About、ログイン、登録、パスワード再設定、2FA、パスキー、アプリロック、QR スキャン、ホスト、スタイラス筆圧、メッセージセンターをモノクロ化。「About」とヘルプ入口の GitHub リンクを `github.com/NexaCloud-CN/NexaOsmium` に更新。
+16. 第 3 回ビジュアル再設計「Ink & Paper」：エンバーオレンジなどの高彩度アクセントとグラデーションを完全に廃止し、モノクロ編集レイアウトへ移行。主要アクションはフラットなインク反転ボタン（左揃えテキスト + 末尾矢印、ダークはアイボリー地、ライトはニアブラック地）に統一。カードとシートは 10–12 の角丸に引き締めヘアライン枠を追加。スイッチ、スライダー、セグメントコントロール、ラジオボタン、ステップ表示、ボトムナビのアクティブ状態をすべてニュートラルインクに変更。エラー / 成功表示はニュートラル枠線バー + 低彩度セマンティックアイコンに変更。設定、マイ、About、ログイン、登録、パスワード再設定、2FA、パスキー、アプリロック、QR スキャン、ホスト、スタイラス筆圧、メッセージセンターをモノクロ化。「About」とヘルプ入口の GitHub リンクを `github.com/nexacloud-cn/nexaosmium` に更新。
 17. ライセンスとドキュメントの更新：MIT から **NexaOsmium 非商用ライセンス 1.0** に変更（非商用の使用、変更、再配布は表示保持を条件に許可。NexaCloud の書面による別途許可がない限り、アプリストア、マーケットプレイス、パッケージマネージャー、ソフトウェア共有サイト等を通じた配布は禁止。追加制限と他の条項が衝突する場合は追加制限が優先）。英語を既定とし 10 言語に対応した多言語 README を追加し、アプリ内の About ページと多言語ライセンス説明を更新。
-18. プロジェクト情報の更新：公式リポジトリを github.com/NexaCloud-CN/NexaOsmium に変更。NexaOsmium が HarmonyOS NEXT で最も使いやすい Osmium クライアントを目指す Osmium のサードパーティコミュニティプロジェクトであること、アプリ本体は NexaCloud が運営・保守し、カーネルは Osmium Team が保守し、SinoFlare NorthStar Initiative に参加していることを明記。公式サイトの項目を削除し、「フィードバックとヘルプ」ダイアログ（support@nexacloud.cn へのメールまたは GitHub Issues）を追加。README にのみ Afdian サポートリンクを追加（アプリ内には表示しない）。ライセンスの追加制限を APK、HAP、IPA、APPX/MSIX 等のあらゆるインストールパッケージおよびソフトウェア共有サイト等のチャネルに拡大し、NexaCloud の許可なくアプリストアへ掲載することを禁止する旨を明記。
+18. プロジェクト情報の更新：公式リポジトリを github.com/nexacloud-cn/nexaosmium に変更。NexaOsmium が HarmonyOS NEXT で最も使いやすい Osmium クライアントを目指す Osmium のサードパーティコミュニティプロジェクトであること、アプリ本体は NexaCloud が運営・保守し、カーネルは Osmium Team が保守し、SinoFlare NorthStar Initiative に参加していることを明記。公式サイトの項目を削除し、「フィードバックとヘルプ」ダイアログ（support@nexacloud.cn へのメールまたは GitHub Issues）を追加。README にのみ Afdian サポートリンクを追加（アプリ内には表示しない）。ライセンスの追加制限を APK、HAP、IPA、APPX/MSIX 等のあらゆるインストールパッケージおよびソフトウェア共有サイト等のチャネルに拡大し、NexaCloud の許可なくアプリストアへ掲載することを禁止する旨を明記。
 
 ## ビルド環境
 
@@ -105,14 +105,14 @@ docs/                         プロトコルとホストのドキュメント
 
 ## 開発と運営
 
-- **NexaCloud** — アプリ本体の運営・保守 — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — アプリ本体の運営・保守 — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — カーネル保守
 - **SinoFlare NorthStar Initiative** 参加プロジェクト
 
 ## フィードバックとヘルプ
 
 - メール：[support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues：[github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues：[github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - プロジェクトを支援：[Afdian — ifdian.net/a/singapore](https://ifdian.net/a/singapore)（README のみに記載、アプリ内には表示しません）
 
 ## ライセンス

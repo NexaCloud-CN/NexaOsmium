@@ -9,7 +9,7 @@ import { Store } from '../services/Store';
 import { ThemeManager } from '../services/ThemeManager';
 import { DeviceIdentity } from '../services/DeviceIdentity';
 import { OsmiumApi } from '../services/OsmiumApi';
-import { AppLock } from '../services/AppLock';
+import { KnockShareService } from '../services/KnockShareService';
 import { Device, SessionParams } from '../models/Models';
 
 @Entry
@@ -36,6 +36,7 @@ struct SettingsPage {
   @StorageLink('remoteChat') remoteChat: boolean = true;
   @StorageLink('lang') lang: string = 'zh-Hans';
   @StorageLink('deviceForm') deviceForm: string = 'phone';
+  @StorageLink('uiMode') uiMode: string = 'auto';
 
   private tr(key: string): string {
     return T.tl(key, this.lang);
@@ -44,20 +45,103 @@ struct SettingsPage {
   private trf(key: string, a: string, b: string = '', c: string = ''): string {
     return T.fl(key, this.lang, a, b, c);
   }
-  @StorageLink('glassLevel') glassLevel: number = 2;
+
   @State pageWidth: number = 360;
   @State localName: string = '';
   @State showNameSheet: boolean = false;
   @State nameDraft: string = '';
-  @State lockEnabled: boolean = false;
+  @State knockSwitch: boolean = false;
+  @State knockListening: boolean = false;
 
   aboutToAppear(): void {
     this.localName = DeviceIdentity.getDeviceName();
-    this.lockEnabled = AppLock.isEnabled();
+    this.knockSwitch = Store.getBool('knock_share_enabled', false);
+    this.knockListening = KnockShareService.shared().isStarted();
   }
 
-  onPageShow(): void {
-    this.lockEnabled = AppLock.isEnabled();
+  private modeLabel(): string {
+    if (this.uiMode === 'mobile') {
+      return this.tr('移动端');
+    }
+    if (this.uiMode === 'desktop') {
+      return this.tr('桌面端');
+    }
+    return this.tr('自动');
+  }
+
+  private chooseUiMode(): void {
+    const modes: string[] = ['auto', 'mobile', 'desktop'];
+    const labels: string[] = [this.tr('自动'), this.tr('移动端'), this.tr('桌面端')];
+    let selected = 0;
+    for (let i = 0; i < modes.length; i++) {
+      if (modes[i] === this.uiMode) {
+        selected = i;
+      }
+    }
+    TextPickerDialog.show({
+      range: labels,
+      selected: selected,
+      onAccept: (result: TextPickerResult) => {
+        if (typeof result.value === 'string') {
+          const index = labels.indexOf(result.value);
+          const mode = modes[index < 0 ? 0 : index];
+          this.uiMode = mode;
+          Store.setString('uiMode', mode);
+          AppStorage.setOrCreate('uiMode', mode);
+          promptAction.showToast({ message: this.tr('界面模式已更新') });
+        }
+      }
+    });
+  }
+
+  private setKnockEnabled(value: boolean): void {
+    Store.setBool('knock_share_enabled', value);
+    AppStorage.setOrCreate('knockShareEnabled', value);
+    this.knockSwitch = value;
+    this.knockListening = false;
+    if (value) {
+      const context = getContext(this) as common.UIAbilityContext;
+      this.knockListening = KnockShareService.shared().start(context);
+      if (!this.knockListening) {
+        Store.setBool('knock_share_enabled', false);
+        AppStorage.setOrCreate('knockShareEnabled', false);
+        this.knockSwitch = false;
+      } else {
+        promptAction.showToast({ message: this.tr('已完成，碰一碰即可共享屏幕') });
+      }
+    } else {
+      KnockShareService.shared().stop();
+    }
+  }
+
+  private onKnockToggle(value: boolean): void {
+    if (!value) {
+      this.setKnockEnabled(false);
+      return;
+    }
+    this.knockSwitch = true;
+    if (!KnockShareService.shared().isSupported()) {
+      this.knockSwitch = false;
+      promptAction.showToast({ message: this.tr('当前设备不支持华为分享碰一碰') });
+      return;
+    }
+    AlertDialog.show({
+      title: this.tr('开启 Beta 功能'),
+      message: this.tr('碰一碰共享屏幕为 Beta 功能，暂未考虑并入主线更新。开启后，本机将作为被控端共享屏幕：两台鸿蒙设备亮屏解锁，顶部轻碰即可发送屏幕共享邀请，对方打开链接后即可连接本机。是否开启？'),
+      autoCancel: true,
+      primaryButton: {
+        value: this.tr('取消'),
+        action: () => {
+          this.knockSwitch = false;
+        }
+      },
+      secondaryButton: {
+        value: this.tr('开启'),
+        action: () => {
+          this.setKnockEnabled(true);
+        }
+      }
+    });
   }
 
   private choose(options: string[], selected: number, apply: (value: string) => void): void {
@@ -129,11 +213,6 @@ struct SettingsPage {
         }
       }
     });
-  }
-
-  private setGlassLevel(level: number): void {
-    this.glassLevel = level;
-    Store.setNumber('glassLevel', level);
   }
 
   private openNameEditor(): void {
@@ -246,63 +325,39 @@ struct SettingsPage {
   }
 
   @Builder
-  glassRow(name: string, note: string, icon: string, level: number, last: boolean) {
-    Row({ space: 12 }) {
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width(36)
-          .height(36)
-          .borderRadius(8)
-          .backgroundColor(C.fill(this.isDark))
-        AppIcon({
-          name: icon,
-          iconSize: 17,
-          color: this.glassLevel === level ? C.text(this.isDark) : C.text2(this.isDark),
-          strokeWidth: 1.8
-        })
-      }
-      .width(38)
-      .height(38)
-
-      Column({ space: 2 }) {
-        Text(this.tr(name))
-          .fontSize(TextStyles.body)
-          .fontWeight(this.glassLevel === level ? FontWeight.Medium : FontWeight.Normal)
+  versionRow(label: string, value: string, last: boolean) {
+    Column() {
+      Row() {
+        Text(this.tr(label))
+          .fontSize(TextStyles.body2)
           .fontColor(C.text(this.isDark))
-        Text(this.tr(note))
-          .fontSize(TextStyles.tiny)
-          .fontColor(C.text3(this.isDark))
+          .layoutWeight(1)
+        Text(value)
+          .fontSize(TextStyles.body2)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C.text2(this.isDark))
       }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
+      .width('100%')
+      .height(Layout.isDesktopForm() ? 46 : 50)
+      .padding({ left: 14, right: 14 })
 
-      Stack({ alignContent: Alignment.Center }) {
-        Column()
-          .width(20)
-          .height(20)
-          .borderRadius(10)
-          .backgroundColor(this.glassLevel === level ? C.ink(this.isDark) : Color.Transparent)
-          .border({
-            width: this.glassLevel === level ? 0 : 1.3,
-            color: C.lineStrong(this.isDark)
-          })
-        if (this.glassLevel === level) {
-          AppIcon({ name: 'check', iconSize: 11, color: C.inkFg(this.isDark), strokeWidth: 2.3 })
-        }
+      if (!last) {
+        Divider()
+          .strokeWidth(0.5)
+          .color(C.line(this.isDark))
+          .margin({ left: 14, right: 14 })
       }
-      .width(20)
-      .height(20)
     }
     .width('100%')
-    .padding({ left: 14, right: 14, top: 11, bottom: 11 })
-    .backgroundColor(this.glassLevel === level
-      ? C.fillStrong(this.isDark)
-      : Color.Transparent)
-    .border({
-      width: { bottom: last ? 0 : 0.5 },
-      color: C.line(this.isDark)
-    })
-    .onClick(() => this.setGlassLevel(level))
+  }
+
+  @Builder
+  changeLine(text: string) {
+    Text(this.tr(text))
+      .fontSize(TextStyles.caption)
+      .fontColor(C.text3(this.isDark))
+      .lineHeight(19)
+      .width('100%')
   }
 
   @Builder
@@ -313,21 +368,20 @@ struct SettingsPage {
           AppIcon({
             name: mode === 'system' ? 'phone' : (mode === 'light' ? 'sun' : 'moon'),
             iconSize: 15,
-            color: this.themeMode === mode ? C.text(this.isDark) : C.text2(this.isDark),
-            strokeWidth: 1.9
+            color: this.themeMode === mode ? C.brandInk(this.isDark) : C.text2(this.isDark),
+            strokeWidth: 1.8
           })
           Text(this.themeLabel(mode))
             .fontSize(TextStyles.caption)
             .fontWeight(this.themeMode === mode ? FontWeight.Medium : FontWeight.Normal)
-            .fontColor(this.themeMode === mode ? C.text(this.isDark) : C.text2(this.isDark))
+            .fontColor(this.themeMode === mode ? C.brandInk(this.isDark) : C.text2(this.isDark))
         }
         .layoutWeight(1)
         .height(36)
         .justifyContent(FlexAlign.Center)
         .borderRadius(6)
-        .backgroundColor(this.themeMode === mode
-          ? (this.isDark ? '#35332E' : '#FFFFFF')
-          : Color.Transparent)
+        .backgroundColor(this.themeMode === mode ? C.card(this.isDark) : Color.Transparent)
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => this.setTheme(mode))
       }, (mode: string) => mode)
     }
@@ -340,14 +394,19 @@ struct SettingsPage {
   build() {
     Column() {
       Row() {
-        NavHeader({
-          title: '设置',
-          isDark: this.isDark,
-          onBack: () => router.back()
-        })
+        Row() {
+          NavHeader({
+            title: '设置',
+            isDark: this.isDark,
+            onBack: () => router.back()
+          })
+        }
+        .width('100%')
+        .constraintSize({ maxWidth: Layout.formMax(this.pageWidth) })
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: Layout.topInset(this.pageWidth) })
+      .justifyContent(FlexAlign.Center)
+      .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: Layout.topInset(this.pageWidth) })
 
       Scroll() {
         Row() {
@@ -372,7 +431,7 @@ struct SettingsPage {
           }
           .width('100%')
           .margin({ top: 12 })
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -396,12 +455,19 @@ struct SettingsPage {
               title: '设备形态',
               value: this.formLabel(),
               isDark: this.isDark,
-              showDivider: false,
               onTap: () => this.chooseDeviceForm()
+            })
+            ValueRow({
+              icon: 'monitor',
+              title: '界面模式',
+              value: this.modeLabel(),
+              isDark: this.isDark,
+              showDivider: false,
+              onTap: () => this.chooseUiMode()
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -414,13 +480,6 @@ struct SettingsPage {
 
           Column() {
             ValueRow({
-              icon: 'lock',
-              title: '应用锁',
-              value: this.tr(this.lockEnabled ? '已开启' : '未开启'),
-              isDark: this.isDark,
-              onTap: () => router.pushUrl({ url: 'pages/AppLockPage' })
-            })
-            ValueRow({
               icon: 'key',
               title: '登录密钥',
               value: '管理',
@@ -430,34 +489,7 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
-          .backgroundColor(C.card(this.isDark))
-          .border({ width: 0.5, color: C.line(this.isDark) })
-          .clip(true)
-
-          Row() {
-            SectionHeader({ title: '视觉效果', isDark: this.isDark })
-          }
-          .width('100%')
-          .margin({ top: 24 })
-
-          Column() {
-            this.glassRow('关闭', '最低功耗', 'power', 0, false)
-            this.glassRow('流畅', '低功耗', 'bolt', 1, false)
-            this.glassRow('均衡', '推荐', 'sparkles', 2, false)
-            this.glassRow('精致', '最佳观感', 'star', 3, true)
-            Row({ space: 6 }) {
-              AppIcon({ name: 'info', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 1.9 })
-              Text(this.tr('特效等级与性能消耗') + ' · ' + this.tr('液态玻璃'))
-                .fontSize(TextStyles.tiny)
-                .fontColor(C.text3(this.isDark))
-                .layoutWeight(1)
-            }
-            .width('100%')
-            .padding({ left: 16, right: 16, top: 2, bottom: 14 })
-          }
-          .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -530,7 +562,7 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -577,7 +609,7 @@ struct SettingsPage {
             })
             Row({ space: 6 }) {
               AppIcon({ name: 'info', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 1.9 })
-              Text(this.tr('码率设为 0 时由主机按分辨率与帧率自动协商；数值越高画面越清晰，也越占带宽。'))
+              Text(this.tr('0 表示自动；数值越高画面越清晰，占用带宽也越多。'))
                 .fontSize(TextStyles.tiny)
                 .fontColor(C.text3(this.isDark))
                 .layoutWeight(1)
@@ -587,7 +619,7 @@ struct SettingsPage {
             .padding({ left: 16, right: 16, top: 2, bottom: 14 })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -633,7 +665,7 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -725,7 +757,7 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
@@ -764,9 +796,35 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
+          .clip(true)
+
+          Row() {
+            SectionHeader({ title: '实验性功能', isDark: this.isDark })
+          }
+          .width('100%')
+          .margin({ top: 24 })
+
+          Column() {
+            ToggleRow({
+              icon: 'link',
+              title: '碰一碰共享屏幕',
+              subtitle: 'Beta 功能，暂未考虑并入主线更新',
+              accent: C.brand,
+              isOn: this.knockSwitch,
+              isDark: this.isDark,
+              showDivider: false,
+              onToggle: (value: boolean) => {
+                this.onKnockToggle(value);
+              }
+            })
+          }
+          .width('100%')
+          .borderRadius(Layout.cardRadius())
+          .backgroundColor(C.card(this.isDark))
+          .border({ width: 0.8, color: C.line(this.isDark) })
           .clip(true)
 
           Row() {
@@ -817,25 +875,66 @@ struct SettingsPage {
             })
           }
           .width('100%')
-          .borderRadius(14)
+          .borderRadius(Layout.cardRadius())
           .backgroundColor(C.card(this.isDark))
           .border({ width: 0.5, color: C.line(this.isDark) })
           .clip(true)
 
+          Row() {
+            SectionHeader({ title: '版本信息', isDark: this.isDark })
+          }
+          .width('100%')
+          .margin({ top: 24 })
+
+          Column() {
+            this.versionRow('客户端版本', '1.2.0', false)
+            this.versionRow('内核版本', '1.3.1.0', false)
+            this.versionRow('构建日期', '2027-01-01', true)
+          }
+          .width('100%')
+          .borderRadius(Layout.cardRadius())
+          .backgroundColor(C.card(this.isDark))
+          .border({ width: 0.8, color: C.line(this.isDark) })
+          .clip(true)
+
+          Column({ space: 7 }) {
+            Text(this.tr('更新说明'))
+              .fontSize(TextStyles.body2)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C.text2(this.isDark))
+            this.changeLine('新增碰一碰共享屏幕（Beta）')
+            this.changeLine('界面布局按屏幕大小与比例自动适配，可在设置中切换')
+            this.changeLine('移动端界面按 Harmony Design 重构')
+            this.changeLine('优化动效、桌面端列表与设置体验')
+            Text(this.tr('祝大家元旦快乐'))
+              .fontSize(TextStyles.body2)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C.text(this.isDark))
+              .margin({ top: 4 })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding(14)
+          .margin({ top: 12 })
+          .borderRadius(Layout.cardRadius())
+          .backgroundColor(C.card(this.isDark))
+          .border({ width: 0.8, color: C.line(this.isDark) })
+
           Column({ space: 4 }) {
-            Text('NexaOsmium HarmonyOS Client · v1.1.0')
-              .fontSize(10.5)
+            Text('NexaOsmium · v1.2.0')
+              .fontSize(TextStyles.tiny)
               .fontColor(C.text3(this.isDark))
             Text(this.tr('设置会即时保存到本机'))
-              .fontSize(10)
+              .fontSize(TextStyles.tiny)
               .fontColor(C.text3(this.isDark))
           }
           .width('100%')
+          .alignItems(HorizontalAlign.Start)
           .margin({ top: 24, bottom: 40 })
           }
           .width('100%')
           .constraintSize({ maxWidth: Layout.formMax(this.pageWidth) })
-          .padding({ left: C.pagePadding, right: C.pagePadding, top: 12 })
+          .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 8 })
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)

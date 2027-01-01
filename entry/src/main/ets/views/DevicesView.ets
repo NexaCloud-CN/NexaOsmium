@@ -7,9 +7,8 @@ import { DeviceIdentity } from '../services/DeviceIdentity';
 import { EmptyState, IconButton, PageHeader } from '../components/Basics';
 
 /**
- * Devices tab, laid out like the Android client: a wide app bar with the
- * account avatar, a quiet sort/filter line, collapsible host sections and
- * large cover cards for each machine.
+ * Devices: a calm card grid of bound hosts. Desktop lays cards out in one to
+ * three columns depending on the content width; phones keep a single column.
  */
 @Component
 export struct DevicesView {
@@ -47,17 +46,6 @@ export struct DevicesView {
 
   private tr(key: string): string {
     return T.tl(key, this.lang);
-  }
-
-  private osLabel(device: Device): string {
-    const os = device.osVersion;
-    if (!device.isOnline) {
-      return this.tr('离线');
-    }
-    if (os.length === 0) {
-      return this.tr('在线');
-    }
-    return os;
   }
 
   private filtered(): Device[] {
@@ -111,66 +99,6 @@ export struct DevicesView {
       }
     }
     return result;
-  }
-
-  private filterLabel(): string {
-    if (this.filter === 1) {
-      return this.tr('在线设备');
-    }
-    if (this.filter === 2) {
-      return this.tr('离线设备');
-    }
-    return this.tr('全部设备');
-  }
-
-  private cardHeight(): number {
-    const width = Math.min(this.vpWidth - C.pagePadding * 2, Layout.contentMax(this.vpWidth));
-    const height = width * 0.42;
-    if (height < 150) {
-      return 150;
-    }
-    if (height > 250) {
-      return 250;
-    }
-    return height;
-  }
-
-  @Builder
-  headerActions() {
-    Row({ space: 2 }) {
-      IconButton({
-        icon: 'grid',
-        buttonSize: 38,
-        iconSize: 21,
-        fg: C.text2(this.isDark),
-        bg: Color.Transparent,
-        onTap: () => {
-          this.onlineFirst = !this.onlineFirst;
-        }
-      })
-      IconButton({
-        icon: 'plus',
-        buttonSize: 38,
-        iconSize: 22,
-        fg: C.text(this.isDark),
-        bg: Color.Transparent,
-        onTap: () => this.onAdd()
-      })
-      IconButton({
-        icon: 'search',
-        buttonSize: 38,
-        iconSize: 21,
-        fg: this.searchOpen ? C.text(this.isDark) : C.text2(this.isDark),
-        bg: Color.Transparent,
-        onTap: () => {
-          this.searchOpen = !this.searchOpen;
-          if (!this.searchOpen) {
-            this.query = '';
-          }
-        }
-      })
-    }
-    .margin({ right: 0 })
   }
 
   /** Classifies a host by its reported OS so every platform gets its own mark. */
@@ -275,172 +203,387 @@ export struct DevicesView {
   @Builder
   platformGlyph(device: Device, size: number, color: ResourceColor) {
     if (this.platform(device) === 'windows') {
-      this.windowsMark(size * 0.62, color)
+      this.windowsMark(size * 0.72, color)
     } else {
-      AppIcon({ name: this.platformIcon(device), iconSize: size * 0.68, color: color, strokeWidth: 1.7 })
+      AppIcon({ name: this.platformIcon(device), iconSize: size, color: color, strokeWidth: 1.7 })
     }
   }
 
   @Builder
-  platformBadge(device: Device) {
-    Stack() {
-      this.platformGlyph(device, 54, device.isOnline ? '#F7F3EA' : '#8C8578')
-    }
-    .width(52)
-    .height(52)
-    .borderRadius(8)
-    .backgroundColor(device.isOnline ? '#1FF1EEE6' : '#0FF1EEE6')
-    .border({ width: 0.5, color: device.isOnline ? '#38F1EEE6' : '#1AF1EEE6' })
-  }
-
-  @Builder
-  platformChip(device: Device) {
-    Row({ space: 6 }) {
-      this.platformGlyph(device, 14, device.isOnline ? '#EFECE4' : '#8C887E')
-      Text(this.platformLabel(device))
-        .fontSize(11)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(device.isOnline ? '#EFECE4' : '#8C887E')
-        .letterSpacing(0.3)
-    }
-    .padding({ left: 8, right: 9, top: 4, bottom: 4 })
-    .borderRadius(4)
-    .backgroundColor('#33000000')
-    .border({ width: 0.5, color: '#26F1EEE6' })
-  }
-
-  private coverStops(device: Device): Array<[ResourceColor, number]> {
-    if (!device.isOnline) {
-      return [['#2B2A27', 0.0], ['#191817', 1.0]];
-    }
-    return [['#242422', 0.0], ['#131312', 1.0]];
-  }
-
-  /** Platform cover: subtle tinted gradient, chip and crisp badge. */
-  @Builder
-  cardArt(device: Device) {
-    Stack({ alignContent: Alignment.BottomStart }) {
-      Column()
-        .width('100%')
-        .height('100%')
-        .linearGradient({
-          angle: 155,
-          colors: this.coverStops(device)
+  headerActions() {
+    Row({ space: 4 }) {
+      if (!Layout.isDesktopForm()) {
+        IconButton({
+          icon: 'search',
+          fg: this.searchOpen ? C.brandInk(this.isDark) : C.text2(this.isDark),
+          onTap: () => {
+            this.searchOpen = !this.searchOpen;
+            if (!this.searchOpen) {
+              this.query = '';
+            }
+          }
         })
-
-      // Platform chrome sits on top: a small chip on the left and a badge on
-      // the right, so Windows, macOS, Linux and mobile hosts stay distinct.
-      Column() {
-        Row() {
-          this.platformChip(device)
-          Blank()
-          this.platformBadge(device)
-        }
-        .width('100%')
-
-        Blank()
       }
-      .width('100%')
-      .height('100%')
-      .padding({ left: 14, right: 14, top: 12, bottom: 0 })
 
-      Column()
-        .width('100%')
-        .height('62%')
-        .linearGradient({
-          angle: 180,
-          colors: [['#00141210', 0.0], ['#66141210', 0.55], ['#E6141210', 1.0]]
+      if (Layout.isDesktopForm()) {
+        Row({ space: 6 }) {
+          AppIcon({ name: 'plus', iconSize: 15, color: C.inkFg(this.isDark), strokeWidth: 2 })
+          Text(this.tr('添加设备'))
+            .fontSize(TextStyles.body2)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C.inkFg(this.isDark))
+        }
+        .height(32)
+        .padding({ left: 11, right: 12 })
+        .borderRadius(C.radiusSmall)
+        .backgroundColor(C.ink(this.isDark))
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => this.onAdd())
+      } else {
+        IconButton({
+          icon: 'plus',
+          fg: C.text(this.isDark),
+          onTap: () => this.onAdd()
         })
+      }
+    }
+  }
 
-      Row() {
+  @Builder
+  searchField(widthValue: number) {
+    Row({ space: 8 }) {
+      AppIcon({ name: 'search', iconSize: 15, color: C.text3(this.isDark), strokeWidth: 1.7 })
+      TextInput({ placeholder: this.tr('搜索设备名称或设备码'), text: this.query })
+        .placeholderColor(C.text3(this.isDark))
+        .fontColor(C.text(this.isDark))
+        .fontSize(TextStyles.body2)
+        .backgroundColor(Color.Transparent)
+        .padding(0)
+        .height(30)
+        .layoutWeight(1)
+        .onChange((value: string) => {
+          this.query = value;
+        })
+      if (this.query.length > 0) {
+        Stack() {
+          AppIcon({ name: 'x', iconSize: 10, color: C.text3(this.isDark), strokeWidth: 2 })
+        }
+        .width(20)
+        .height(20)
+        .borderRadius(10)
+        .backgroundColor(C.fillStrong(this.isDark))
+        .onClick(() => {
+          this.query = '';
+        })
+      }
+    }
+    .width(widthValue)
+    .height(32)
+    .padding({ left: 10, right: 6 })
+    .borderRadius(C.radiusSmall)
+    .backgroundColor(C.card(this.isDark))
+    .border({ width: 0.8, color: C.lineStrong(this.isDark) })
+  }
+
+  /** WinUI-style underline tab. */
+  @Builder
+  filterTab(label: string, value: number) {
+    Column({ space: 5 }) {
+      Text(this.tr(label))
+        .fontSize(TextStyles.body2)
+        .fontWeight(this.filter === value ? FontWeight.Medium : FontWeight.Normal)
+        .fontColor(this.filter === value ? C.text(this.isDark) : C.text2(this.isDark))
+        .height(24)
+      Row()
+        .width('100%')
+        .height(2)
+        .borderRadius(1)
+        .backgroundColor(this.filter === value ? C.ink(this.isDark) : Color.Transparent)
+    }
+    .height(34)
+    .padding({ left: 8, right: 8 })
+    .margin({ right: 2 })
+    .hoverEffect(HoverEffect.Highlight)
+    .animation({ duration: 160, curve: Curve.EaseOut })
+    .onClick(() => {
+      this.filter = value;
+    })
+  }
+
+  @Builder
+  deviceCard(device: Device) {
+    Column() {
+      Row({ space: 12 }) {
+        Stack() {
+          this.platformGlyph(device, 22, device.isOnline ? C.text(this.isDark) : C.text3(this.isDark))
+        }
+        .width(44)
+        .height(44)
+        .borderRadius(10)
+        .backgroundColor(C.fill(this.isDark))
+
         Column({ space: 3 }) {
           Text(device.displayName())
-            .fontSize(this.vpWidth >= 900 ? 21 : 19)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(device.isOnline ? '#F7F3EA' : '#C9C5BB')
+            .fontSize(TextStyles.body)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C.text(this.isDark))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
 
           Row({ space: 6 }) {
-            Text(DeviceIdentity.format(device.deviceId))
-              .fontSize(TextStyles.body2)
-              .fontColor(device.isOnline ? '#D9F4F1E8' : '#8C8578')
-
+            Circle()
+              .width(6)
+              .height(6)
+              .fill(device.isOnline ? C.green : C.text4(this.isDark))
+            Text(device.isOnline ? this.tr('在线') : this.tr('离线'))
+              .fontSize(TextStyles.caption)
+              .fontColor(device.isOnline ? C.text2(this.isDark) : C.text3(this.isDark))
             Text('·')
-              .fontSize(TextStyles.body2)
-              .fontColor(device.isOnline ? '#80F4F1E8' : '#59554C')
-
-            Text(this.osLabel(device))
-              .fontSize(TextStyles.body2)
-              .fontColor(device.isOnline ? '#D9F4F1E8' : '#8C8578')
+              .fontSize(TextStyles.caption)
+              .fontColor(C.text4(this.isDark))
+            Text(this.platformLabel(device))
+              .fontSize(TextStyles.caption)
+              .fontColor(C.text3(this.isDark))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .layoutWeight(1)
           }
           .width('100%')
+          .alignItems(VerticalAlign.Center)
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
 
         Stack() {
-          AppIcon({ name: 'more', iconSize: 19, color: '#F1EEE6', strokeWidth: 1.9 })
+          AppIcon({ name: 'more', iconSize: 17, color: C.text3(this.isDark), strokeWidth: 1.8 })
         }
-        .width(36)
-        .height(36)
-        .borderRadius(8)
-        .backgroundColor('#26000000')
-        .border({ width: 0.5, color: '#26F1EEE6' })
-        .hitTestBehavior(HitTestMode.Block)
+        .width(32)
+        .height(32)
+        .borderRadius(C.radiusSmall)
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => this.onMore(device))
       }
       .width('100%')
-      .padding({ left: 16, right: 10, bottom: 12 })
-    }
-    .width('100%')
-    .height('100%')
-  }
 
-  @Builder
-  deviceCard(device: Device) {
-    Stack() {
-      this.cardArt(device)
+      Row({ space: 8 }) {
+        Text(DeviceIdentity.format(device.deviceId))
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text3(this.isDark))
+
+        if (device.isBeingControlled) {
+          Text(this.tr('正在被控制'))
+            .fontSize(10)
+            .fontColor(C.brandInk(this.isDark))
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .borderRadius(4)
+            .backgroundColor(C.inkSoft(this.isDark))
+        }
+
+        Blank()
+
+        Text(this.tr('连接'))
+          .fontSize(TextStyles.body2)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(device.isOnline ? C.brandInk(this.isDark) : C.text3(this.isDark))
+          .padding({ left: 8, right: 2, top: 4, bottom: 4 })
+      }
+      .width('100%')
+      .margin({ top: 16 })
     }
-    .width('100%')
-    .height(this.cardHeight())
-    .borderRadius(C.radius)
-    .clip(true)
+    .width(Layout.deviceCardWidth(this.vpWidth))
+    .padding(16)
     .margin({ bottom: 12 })
+    .borderRadius(Layout.isDesktopForm() ? C.radius : C.radiusLarge)
+    .backgroundColor(C.card(this.isDark))
+    .border({ width: 0.8, color: C.line(this.isDark) })
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(() => this.onConnect(device))
     .gesture(LongPressGesture({ repeat: false }).onAction(() => this.onMore(device)))
   }
 
   @Builder
-  sectionBar(title: string, open: boolean, toggle: () => void) {
-    Row({ space: 10 }) {
+  sectionBar(title: string, count: number, open: boolean, toggle: () => void) {
+    Row({ space: 6 }) {
       Text(this.tr(title))
-        .fontSize(12)
+        .fontSize(TextStyles.body2)
         .fontWeight(FontWeight.Medium)
+        .fontColor(C.text2(this.isDark))
+      Text(count.toString())
+        .fontSize(TextStyles.caption)
         .fontColor(C.text3(this.isDark))
-        .letterSpacing(1.1)
-      Row()
-        .height(0.5)
+      AppIcon({
+        name: open ? 'chevronDown' : 'chevronRight',
+        iconSize: 13,
+        color: C.text3(this.isDark),
+        strokeWidth: 1.9
+      })
+    }
+    .height(32)
+    .padding({ right: 8 })
+    .margin({ top: 6, bottom: 8 })
+    .onClick(toggle)
+  }
+
+  @Builder
+  tableHead() {
+    Row({ space: 12 }) {
+      Text(this.tr('名称'))
+        .fontSize(TextStyles.caption)
+        .fontColor(C.text3(this.isDark))
         .layoutWeight(1)
-        .backgroundColor(C.line(this.isDark))
-      Stack() {
-        AppIcon({
-          name: open ? 'chevronDown' : 'chevronUp',
-          iconSize: 16,
-          color: C.text3(this.isDark),
-          strokeWidth: 1.9
-        })
+      if (this.vpWidth >= 1000) {
+        Text(this.tr('平台'))
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text3(this.isDark))
+          .width(104)
       }
-      .width(28)
-      .height(28)
-      .onClick(toggle)
+      Text(this.tr('状态'))
+        .fontSize(TextStyles.caption)
+        .fontColor(C.text3(this.isDark))
+        .width(88)
+      if (this.vpWidth >= 1000) {
+        Text(this.tr('设备码'))
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text3(this.isDark))
+          .width(132)
+      }
+      Row()
+        .width(86)
     }
     .width('100%')
     .height(32)
-    .margin({ top: 12, bottom: 10 })
+    .padding({ left: 16, right: 10 })
+    .backgroundColor(C.cardSoft(this.isDark))
+    .border({ width: { bottom: 0.5 }, color: C.line(this.isDark) })
+  }
+
+  @Builder
+  groupHeader(title: string, count: number) {
+    Row({ space: 6 }) {
+      Text(this.tr(title))
+        .fontSize(TextStyles.caption)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(C.text3(this.isDark))
+      Text(count.toString())
+        .fontSize(11)
+        .fontColor(C.text4(this.isDark))
+    }
+    .width('100%')
+    .height(30)
+    .padding({ left: 16 })
+    .backgroundColor(C.cardSoft(this.isDark))
+    .border({ width: { bottom: 0.5 }, color: C.line(this.isDark) })
+  }
+
+  @Builder
+  deviceRow(device: Device) {
+    Row({ space: 12 }) {
+      Row({ space: 12 }) {
+        Stack() {
+          this.platformGlyph(device, 17, device.isOnline ? C.text2(this.isDark) : C.text3(this.isDark))
+        }
+        .width(32)
+        .height(32)
+        .borderRadius(C.radiusSmall)
+        .backgroundColor(C.fill(this.isDark))
+
+        Text(device.displayName())
+          .fontSize(TextStyles.body2)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(device.isOnline ? C.text(this.isDark) : C.text3(this.isDark))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+
+        if (device.isBeingControlled) {
+          Text(this.tr('正在被控制'))
+            .fontSize(10)
+            .fontColor(C.text2(this.isDark))
+            .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+            .borderRadius(4)
+            .backgroundColor(C.fill(this.isDark))
+        }
+      }
+      .layoutWeight(1)
+
+      if (this.vpWidth >= 1000) {
+        Text(this.platformLabel(device))
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text2(this.isDark))
+          .width(104)
+          .maxLines(1)
+      }
+
+      Row({ space: 6 }) {
+        Circle()
+          .width(6)
+          .height(6)
+          .fill(device.isOnline ? C.green : C.text4(this.isDark))
+        Text(device.isOnline ? this.tr('在线') : this.tr('离线'))
+          .fontSize(TextStyles.caption)
+          .fontColor(device.isOnline ? C.text2(this.isDark) : C.text3(this.isDark))
+      }
+      .width(88)
+
+      if (this.vpWidth >= 1000) {
+        Text(DeviceIdentity.format(device.deviceId))
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text3(this.isDark))
+          .width(132)
+      }
+
+      Row({ space: 2 }) {
+        Text(this.tr('连接'))
+          .fontSize(TextStyles.body2)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(device.isOnline ? C.brandInk(this.isDark) : C.text3(this.isDark))
+          .padding({ left: 6, right: 4, top: 4, bottom: 4 })
+        Stack() {
+          AppIcon({ name: 'more', iconSize: 16, color: C.text3(this.isDark), strokeWidth: 1.8 })
+        }
+        .width(28)
+        .height(28)
+        .borderRadius(C.radiusSmall)
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => this.onMore(device))
+      }
+      .width(86)
+      .justifyContent(FlexAlign.End)
+    }
+    .width('100%')
+    .height(54)
+    .padding({ left: 16, right: 10 })
+    .border({ width: { bottom: 0.5 }, color: C.line(this.isDark) })
+    .hoverEffect(HoverEffect.Highlight)
+    .onClick(() => this.onConnect(device))
+    .gesture(LongPressGesture({ repeat: false }).onAction(() => this.onMore(device)))
+  }
+
+  @Builder
+  desktopTable() {
+    Column() {
+      this.tableHead()
+      if (this.computers().length > 0) {
+        this.groupHeader('电脑', this.computers().length)
+        ForEach(this.computers(), (device: Device) => {
+          this.deviceRow(device)
+        }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
+          device.isOnline + '|' + device.isBeingControlled + '|' + device.osVersion)
+      }
+      if (this.mobiles().length > 0) {
+        this.groupHeader('移动设备', this.mobiles().length)
+        ForEach(this.mobiles(), (device: Device) => {
+          this.deviceRow(device)
+        }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
+          device.isOnline + '|' + device.isBeingControlled + '|' + device.osVersion)
+      }
+    }
+    .width('100%')
+    .borderRadius(C.radius)
+    .backgroundColor(C.card(this.isDark))
+    .border({ width: 0.8, color: C.line(this.isDark) })
+    .clip(true)
   }
 
   build() {
@@ -457,82 +600,81 @@ export struct DevicesView {
         onAvatar: () => this.onAccount()
       })
 
-      if (this.searchOpen) {
-        Row({ space: 8 }) {
-          AppIcon({ name: 'search', iconSize: 17, color: C.text3(this.isDark), strokeWidth: 1.9 })
-          TextInput({ placeholder: this.tr('搜索设备名称或设备码'), text: this.query })
-            .placeholderColor(C.text3(this.isDark))
-            .fontColor(C.text(this.isDark))
-            .fontSize(TextStyles.body2)
-            .backgroundColor(Color.Transparent)
-            .padding(0)
-            .height(44)
-            .layoutWeight(1)
-            .defaultFocus(true)
-            .onChange((value: string) => {
-              this.query = value;
-            })
-          if (this.query.length > 0) {
-            Stack() {
-              AppIcon({ name: 'x', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 2 })
+      if (this.searchOpen && !Layout.isDesktopForm()) {
+        Row() {
+          Row({ space: 8 }) {
+            AppIcon({ name: 'search', iconSize: 16, color: C.text3(this.isDark), strokeWidth: 1.8 })
+            TextInput({ placeholder: this.tr('搜索设备名称或设备码'), text: this.query })
+              .placeholderColor(C.text3(this.isDark))
+              .fontColor(C.text(this.isDark))
+              .fontSize(TextStyles.body2)
+              .backgroundColor(Color.Transparent)
+              .padding(0)
+              .height(40)
+              .layoutWeight(1)
+              .defaultFocus(true)
+              .onChange((value: string) => {
+                this.query = value;
+              })
+            if (this.query.length > 0) {
+              Stack() {
+                AppIcon({ name: 'x', iconSize: 11, color: C.text3(this.isDark), strokeWidth: 2 })
+              }
+              .width(20)
+              .height(20)
+              .borderRadius(10)
+              .backgroundColor(C.fillStrong(this.isDark))
+              .onClick(() => {
+                this.query = '';
+              })
             }
-            .width(20)
-            .height(20)
-            .borderRadius(10)
-            .backgroundColor(C.fillStrong(this.isDark))
-            .onClick(() => {
-              this.query = '';
-            })
           }
+          .height(40)
+          .padding({ left: 12, right: 10 })
+          .borderRadius(C.radiusSmall)
+          .backgroundColor(C.card(this.isDark))
+          .border({ width: 0.8, color: C.lineStrong(this.isDark) })
         }
         .width('100%')
-        .height(44)
-        .padding({ left: 14, right: 12 })
-        .borderRadius(8)
-        .backgroundColor(C.fill(this.isDark))
-        .border({ width: 0.6, color: C.line(this.isDark) })
-        .margin({ left: C.pagePadding, right: C.pagePadding, top: 10 })
+        .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
+        .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 4 })
       }
 
       Scroll() {
         Row() {
           Column() {
-            // ---- Sort / filter line -----------------------------------------
-            Row() {
-              Row({ space: 5 }) {
-                Text(this.filterLabel())
-                  .fontSize(TextStyles.body2)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(C.text(this.isDark))
-                Text('·')
-                  .fontSize(TextStyles.body2)
-                  .fontColor(C.text3(this.isDark))
-                Text(this.tr(this.onlineFirst ? '在线优先' : '名称排序'))
-                  .fontSize(TextStyles.body2)
-                  .fontColor(C.text2(this.isDark))
-                AppIcon({ name: 'chevronDown', iconSize: 13, color: C.text3(this.isDark), strokeWidth: 2 })
+            // ---- Search, filter and sort toolbar -----------------------------
+            Row({ space: 6 }) {
+              if (Layout.isDesktopForm()) {
+                this.searchField(240)
               }
-              .height(46)
-              .layoutWeight(1)
-              .onClick(() => {
-                this.filter = (this.filter + 1) % 3;
-              })
 
-              Stack() {
-                AppIcon({ name: 'menu', iconSize: 21, color: C.text2(this.isDark), strokeWidth: 1.9 })
+              this.filterTab('全部', 0)
+              this.filterTab('在线', 1)
+              this.filterTab('离线', 2)
+
+              Blank()
+
+              Row({ space: 4 }) {
+                Text(this.tr(this.onlineFirst ? '在线优先' : '名称排序'))
+                  .fontSize(TextStyles.caption)
+                  .fontColor(C.text2(this.isDark))
+                AppIcon({ name: 'chevronDown', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 2 })
               }
-              .width(38)
-              .height(38)
+              .height(32)
+              .padding({ left: 8, right: 8 })
+              .borderRadius(C.radiusSmall)
+              .hoverEffect(HoverEffect.Highlight)
               .onClick(() => {
                 this.onlineFirst = !this.onlineFirst;
               })
             }
             .width('100%')
-            .padding({ right: 2 })
+            .margin({ top: 0, bottom: 10 })
 
             if (this.error.length > 0 && this.devices.length > 0) {
               Row({ space: 8 }) {
-                AppIcon({ name: 'alert', iconSize: 15, color: C.text2(this.isDark), strokeWidth: 1.9 })
+                AppIcon({ name: 'alert', iconSize: 15, color: C.text2(this.isDark), strokeWidth: 1.8 })
                 Text(this.tr(this.error))
                   .fontSize(TextStyles.caption)
                   .fontColor(C.text2(this.isDark))
@@ -540,24 +682,24 @@ export struct DevicesView {
               }
               .width('100%')
               .padding({ left: 12, right: 12, top: 9, bottom: 9 })
-              .borderRadius(8)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-              .margin({ top: 4, bottom: 6 })
+              .borderRadius(C.radiusSmall)
+              .backgroundColor(C.card(this.isDark))
+              .border({ width: 0.8, color: C.line(this.isDark) })
+              .margin({ bottom: 10 })
             }
 
             if (this.loading && this.devices.length === 0) {
               Column({ space: 10 }) {
                 LoadingProgress()
-                  .width(26)
-                  .height(26)
-                  .color(C.text2(this.isDark))
+                  .width(24)
+                  .height(24)
+                  .color(C.text3(this.isDark))
                 Text(this.tr('正在同步设备'))
                   .fontSize(TextStyles.caption)
                   .fontColor(C.text3(this.isDark))
               }
               .width('100%')
-              .padding({ top: 60, bottom: 60 })
+              .padding({ top: 64, bottom: 64 })
             } else if (this.devices.length === 0 && this.error.length > 0) {
               EmptyState({
                 icon: 'alert',
@@ -585,39 +727,47 @@ export struct DevicesView {
                   }
                 }
               })
+            } else if (Layout.isDesktopForm()) {
+              this.desktopTable()
             } else {
               if (this.computers().length > 0) {
-                this.sectionBar('电脑连接', this.computersOpen, () => {
+                this.sectionBar('电脑', this.computers().length, this.computersOpen, () => {
                   this.computersOpen = !this.computersOpen;
                 })
                 if (this.computersOpen) {
-                  ForEach(this.computers(), (device: Device) => {
-                    this.deviceCard(device)
-                  }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
-                    device.isOnline + '|' + device.isBeingControlled)
+                  Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+                    ForEach(this.computers(), (device: Device) => {
+                      this.deviceCard(device)
+                    }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
+                      device.isOnline + '|' + device.isBeingControlled + '|' + device.osVersion)
+                  }
+                  .width('100%')
                 }
               }
 
               if (this.mobiles().length > 0) {
-                this.sectionBar('移动设备', this.mobilesOpen, () => {
+                this.sectionBar('移动设备', this.mobiles().length, this.mobilesOpen, () => {
                   this.mobilesOpen = !this.mobilesOpen;
                 })
                 if (this.mobilesOpen) {
-                  ForEach(this.mobiles(), (device: Device) => {
-                    this.deviceCard(device)
-                  }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
-                    device.isOnline + '|' + device.isBeingControlled)
+                  Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+                    ForEach(this.mobiles(), (device: Device) => {
+                      this.deviceCard(device)
+                    }, (device: Device) => device.deviceId + '|' + device.displayName() + '|' +
+                      device.isOnline + '|' + device.isBeingControlled + '|' + device.osVersion)
+                  }
+                  .width('100%')
                 }
               }
             }
 
             Column()
               .width('100%')
-              .height(124)
+              .height(Layout.isDesktopForm() ? 40 : 24)
           }
           .width('100%')
           .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
-          .padding({ left: C.pagePadding, right: C.pagePadding, top: 6 })
+          .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 8 })
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)

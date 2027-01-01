@@ -8,10 +8,10 @@
 - 클라이언트 버전: **1.1.0**
 - 커널 버전: **1.3.1.0**
 - 프로토콜 버전: **1.3.1.0**
-- 공식 GitHub: [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- 공식 GitHub: [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - 공식 웹사이트: 없음
 - 운영 및 유지보수: **NexaCloud**(앱 본체) · **Osmium Team**(커널)
-- 피드백 및 도움말: **support@nexacloud.cn** 또는 [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- 피드백 및 도움말: **support@nexacloud.cn** 또는 [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - 라이선스: **NexaOsmium 비상업 라이선스 1.0** ([LICENSE](LICENSE) 참조)
 - **SinoFlare NorthStar Initiative** 참여 프로젝트
 
@@ -56,9 +56,9 @@
 13. 탭 좌우 스와이프 전환 지원, 하단 내비게이션 고정 및 선택 상태 실시간 연동, 콘텐츠 영역이 시스템 제스처 영역 자동 회피.
 14. “스타일러스 필압” 감지 페이지 추가(설정 → 제어 및 입력): ArkUI 터치 이벤트로 스타일러스 입력 소스를 식별하고 필압 백분율, 최대 필압, 원시 필압(0–65535), 기울기 X/Y, 좌표를 실시간 표시하며 필압에 따라 캔버스 획 두께를 조절. 손가락 입력도 정상 필기되며 스타일러스 미감지 안내 표시. Osmium 스트리밍 프로토콜에 필압 필드가 없어 현재는 기기 내 감지·표시만 지원.
 15. 비주얼 및 인터랙션 재설계: 스플래시 애니메이션과 최초 환영 페이지 제거, 웜 차콜 / 웜 페이퍼와 엠버 오렌지 디자인 시스템 도입, 기하학적 “N” 로고와 전체 앱 아이콘 재작성, 기기 작업 시트(“기기에 연결” 주요 동작 + 그룹화된 보조 동작), 사이드바, 상단 바 재구축. 스트리밍 세션 HUD, 제어 센터 패널, 하단 도구 모음, 키보드 입력 바, 연결 / 오류 / 연결 해제 화면 재작성. 세션 하단 바에서 구현되지 않았던 “스크린샷”을 실제 동작하는 “새로고침”(호스트에 키프레임 재요청)으로 교체하고, 프로토콜 구현이 없는 마이크 / 클립보드 자리 표시자 스위치 제거. 설정 스위치 강조색을 엠버 오렌지로 통일하고 각 페이지에 남은 차가운 파란색 하드코딩 제거.
-16. 세 번째 비주얼 재설계 “Ink & Paper”: 엠버 오렌지 등 고채도 강조색과 그라데이션 완전 제거, 모노크롬 편집 레이아웃으로 전환. 주요 동작은 플랫 잉크 반전 버튼(왼쪽 정렬 텍스트 + 끝 화살표, 다크는 아이보리 배경, 라이트는 거의 검정 배경)으로 통일, 카드와 시트는 10–12 모서리 반경에 헤어라인 테두리 적용. 스위치, 슬라이더, 세그먼트 컨트롤, 라디오 버튼, 단계 표시, 하단 내비게이션 활성 상태를 모두 중립 잉크로 변경. 오류 / 성공 안내는 중립 테두리 바 + 저채도 시맨틱 아이콘으로 변경. 설정, 내 정보, 정보, 로그인, 가입, 비밀번호 찾기, 2FA, 패스키, 앱 잠금, QR 스캔, 호스트, 스타일러스 필압, 메시지 센터를 모노크롬화. “정보”와 도움말 진입점의 GitHub 링크를 `github.com/NexaCloud-CN/NexaOsmium`으로 업데이트.
+16. 세 번째 비주얼 재설계 “Ink & Paper”: 엠버 오렌지 등 고채도 강조색과 그라데이션 완전 제거, 모노크롬 편집 레이아웃으로 전환. 주요 동작은 플랫 잉크 반전 버튼(왼쪽 정렬 텍스트 + 끝 화살표, 다크는 아이보리 배경, 라이트는 거의 검정 배경)으로 통일, 카드와 시트는 10–12 모서리 반경에 헤어라인 테두리 적용. 스위치, 슬라이더, 세그먼트 컨트롤, 라디오 버튼, 단계 표시, 하단 내비게이션 활성 상태를 모두 중립 잉크로 변경. 오류 / 성공 안내는 중립 테두리 바 + 저채도 시맨틱 아이콘으로 변경. 설정, 내 정보, 정보, 로그인, 가입, 비밀번호 찾기, 2FA, 패스키, 앱 잠금, QR 스캔, 호스트, 스타일러스 필압, 메시지 센터를 모노크롬화. “정보”와 도움말 진입점의 GitHub 링크를 `github.com/nexacloud-cn/nexaosmium`으로 업데이트.
 17. 라이선스 및 문서 업데이트: MIT에서 **NexaOsmium 비상업 라이선스 1.0**으로 전환(고지 유지 조건으로 비상업적 사용·수정·재배포 허용. NexaCloud의 별도 서면 허가 없이 앱 스토어, 마켓플레이스, 패키지 관리자, 소프트웨어 공유 사이트 등 채널을 통한 배포 금지. 추가 제한과 다른 조항이 충돌하는 경우 추가 제한이 우선). 영어를 기본으로 10개 언어를 지원하는 다국어 README 추가, 앱 내 정보 페이지와 다국어 라이선스 문구 업데이트.
-18. 프로젝트 정보 업데이트: 공식 저장소를 github.com/NexaCloud-CN/NexaOsmium으로 변경. NexaOsmium이 HarmonyOS NEXT에서 가장 사용하기 좋은 Osmium 클라이언트를 목표로 하는 Osmium 서드파티 커뮤니티 프로젝트이며, 앱 본체는 NexaCloud가 운영·유지보수하고 커널은 Osmium Team이 유지보수하며 SinoFlare NorthStar Initiative에 참여함을 명시. 공식 웹사이트 항목을 제거하고 "피드백 및 도움말" 대화상자(support@nexacloud.cn으로 이메일 또는 GitHub Issues) 추가. README에만 Afdian 후원 링크 추가(앱 내 미표시). 라이선스 추가 제한을 APK, HAP, IPA, APPX/MSIX 등 모든 설치 패키지와 소프트웨어 공유 사이트 등 채널로 확대하고 NexaCloud의 승인 없이 앱 스토어에 등록하는 것을 금지함을 명시.
+18. 프로젝트 정보 업데이트: 공식 저장소를 github.com/nexacloud-cn/nexaosmium으로 변경. NexaOsmium이 HarmonyOS NEXT에서 가장 사용하기 좋은 Osmium 클라이언트를 목표로 하는 Osmium 서드파티 커뮤니티 프로젝트이며, 앱 본체는 NexaCloud가 운영·유지보수하고 커널은 Osmium Team이 유지보수하며 SinoFlare NorthStar Initiative에 참여함을 명시. 공식 웹사이트 항목을 제거하고 "피드백 및 도움말" 대화상자(support@nexacloud.cn으로 이메일 또는 GitHub Issues) 추가. README에만 Afdian 후원 링크 추가(앱 내 미표시). 라이선스 추가 제한을 APK, HAP, IPA, APPX/MSIX 등 모든 설치 패키지와 소프트웨어 공유 사이트 등 채널로 확대하고 NexaCloud의 승인 없이 앱 스토어에 등록하는 것을 금지함을 명시.
 
 ## 빌드 환경
 
@@ -105,14 +105,14 @@ docs/                         프로토콜 및 호스트 문서
 
 ## 개발 및 운영
 
-- **NexaCloud** — 앱 본체 운영 및 유지보수 — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — 앱 본체 운영 및 유지보수 — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — 커널 유지보수
 - **SinoFlare NorthStar Initiative** 참여 프로젝트
 
 ## 피드백 및 도움말
 
 - 이메일: [support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues: [github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues: [github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - 프로젝트 후원: [Afdian — ifdian.net/a/singapore](https://ifdian.net/a/singapore) (README에만 표시되며 앱 내에는 표시되지 않음)
 
 ## 라이선스

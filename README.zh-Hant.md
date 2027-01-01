@@ -8,10 +8,10 @@
 - 用戶端版本：**1.1.0**
 - 內核版本：**1.3.1.0**
 - 協定版本：**1.3.1.0**
-- 官方 GitHub：[github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- 官方 GitHub：[github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - 官方網站：無
 - 營運與維護：**NexaCloud**（軟體本體）· **Osmium Team**（內核）
-- 回饋與說明：**support@nexacloud.cn** 或 [GitHub Issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- 回饋與說明：**support@nexacloud.cn** 或 [GitHub Issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - 開源授權：**NexaOsmium 非商業授權條款 1.0**（詳見 [LICENSE](LICENSE)）
 - 本專案參加 **SinoFlare NorthStar Initiative** 計畫
 
@@ -56,9 +56,9 @@
 13. 分頁支援左右滑動切換，底部導覽固定並即時連動選取狀態；內容區自動避開系統手勢區。
 14. 新增「手寫筆壓感」偵測頁（設定 → 控制與輸入）：透過 ArkUI 觸控事件識別手寫筆輸入來源，即時顯示壓力百分比、峰值壓力、原始壓感（0–65535）、傾斜 X/Y 與座標，並依壓力動態調整畫板筆畫粗細；手指輸入可正常書寫並提示未偵測到手寫筆。受限於 Osmium 串流協定無壓感欄位，目前壓感僅在本機偵測與顯示。
 15. 視覺與互動重設計：移除啟動開屏動畫與首次引導歡迎頁；啟用暖炭黑 / 暖紙白與餘燼橙的新設計系統，重繪幾何「N」標誌與全套應用圖示；重構裝置操作面板（「連線到裝置」主要操作 + 分組次要操作）、側邊欄與頂列；重做串流工作階段 HUD、控制中心面板、底部工具列、鍵盤輸入列及連線 / 錯誤 / 中斷介面，並將工作階段底列中無實際截圖實作的「截圖」入口替換為真實可用的「重新整理」（向主機重新請求關鍵影格），同時移除工作階段控制面板中沒有協定實作的麥克風 / 剪貼簿預留開關；設定頁開關強調色統一為餘燼橙；同步移除各頁面遺留的冷藍色硬編碼。
-16. 第三次視覺重設計「墨紙 Ink & Paper」：全面移除餘燼橙等高飽和強調色與漸層，介面轉為單色編輯排版風格；主要操作統一為平直的墨色反轉按鈕（左對齊文字 + 尾部箭頭，深色主題象牙白底、淺色主題近黑底），卡片與彈層收緊為 10–12 圓角並加細髮絲描邊；開關、滑桿、分段控制項、單選、步驟列、底部導覽啟用態全部改為中性墨色；錯誤 / 成功提示改為中性描邊條 + 低飽和語意圖示；設定頁、我的、關於、登入、註冊、找回密碼、兩步驟驗證、通行金鑰、應用程式鎖、二維碼掃描、被控、手寫筆壓感與訊息中心同步完成單色化；「關於」與說明入口的 GitHub 連結更新為 `github.com/NexaCloud-CN/NexaOsmium`。
+16. 第三次視覺重設計「墨紙 Ink & Paper」：全面移除餘燼橙等高飽和強調色與漸層，介面轉為單色編輯排版風格；主要操作統一為平直的墨色反轉按鈕（左對齊文字 + 尾部箭頭，深色主題象牙白底、淺色主題近黑底），卡片與彈層收緊為 10–12 圓角並加細髮絲描邊；開關、滑桿、分段控制項、單選、步驟列、底部導覽啟用態全部改為中性墨色；錯誤 / 成功提示改為中性描邊條 + 低飽和語意圖示；設定頁、我的、關於、登入、註冊、找回密碼、兩步驟驗證、通行金鑰、應用程式鎖、二維碼掃描、被控、手寫筆壓感與訊息中心同步完成單色化；「關於」與說明入口的 GitHub 連結更新為 `github.com/nexacloud-cn/nexaosmium`。
 17. 授權與文件更新：開源授權由 MIT 切換為 **NexaOsmium 非商業授權條款 1.0**（允許非商業使用、修改與分發並保留聲明；未經 NexaCloud 書面授權，禁止透過應用程式商店、應用市場、套件管理員、軟體分享站等管道發布或分發，經著作權人 NexaCloud 個別書面許可除外；附加限制與其他條款衝突時以附加限制為準）。新增以英文為預設、涵蓋 10 種語言的多語言 README，並同步更新應用程式內關於頁與多語言授權說明。
-18. 專案資訊更新：官方儲存庫更新為 github.com/NexaCloud-CN/NexaOsmium；明確 NexaOsmium 為 Osmium 第三方社群專案，致力於打造最好用的 HarmonyOS NEXT 平台 Osmium 用戶端，軟體本體由 NexaCloud 實際營運和維護，內核由 Osmium Team 維護，本專案參加 SinoFlare NorthStar Initiative 計畫；移除官方網站入口，新增「回饋與說明」對話框（寄送郵件至 support@nexacloud.cn 或在 GitHub 提交 Issue）；README 新增愛發電支持連結（應用程式內不顯示）；授權附加限制擴展至 APK、HAP、IPA、APPX/MSIX 等任何安裝套件及應用程式商店、應用市場、軟體分享站等管道，並明確未經 NexaCloud 授權禁止上架應用程式商店。
+18. 專案資訊更新：官方儲存庫更新為 github.com/nexacloud-cn/nexaosmium；明確 NexaOsmium 為 Osmium 第三方社群專案，致力於打造最好用的 HarmonyOS NEXT 平台 Osmium 用戶端，軟體本體由 NexaCloud 實際營運和維護，內核由 Osmium Team 維護，本專案參加 SinoFlare NorthStar Initiative 計畫；移除官方網站入口，新增「回饋與說明」對話框（寄送郵件至 support@nexacloud.cn 或在 GitHub 提交 Issue）；README 新增愛發電支持連結（應用程式內不顯示）；授權附加限制擴展至 APK、HAP、IPA、APPX/MSIX 等任何安裝套件及應用程式商店、應用市場、軟體分享站等管道，並明確未經 NexaCloud 授權禁止上架應用程式商店。
 
 ## 建置環境
 
@@ -105,14 +105,14 @@ docs/                         協定與被控說明
 
 ## 開發與營運
 
-- **NexaCloud** — 軟體本體營運與維護 — [github.com/NexaCloud-CN/NexaOsmium](https://github.com/NexaCloud-CN/NexaOsmium)
+- **NexaCloud** — 軟體本體營運與維護 — [github.com/nexacloud-cn/nexaosmium](https://github.com/nexacloud-cn/nexaosmium)
 - **Osmium Team** — 內核維護
 - 本專案參加 **SinoFlare NorthStar Initiative** 計畫
 
 ## 回饋與說明
 
 - 電子郵件：[support@nexacloud.cn](mailto:support@nexacloud.cn)
-- GitHub Issues：[github.com/NexaCloud-CN/NexaOsmium/issues](https://github.com/NexaCloud-CN/NexaOsmium/issues)
+- GitHub Issues：[github.com/nexacloud-cn/nexaosmium/issues](https://github.com/nexacloud-cn/nexaosmium/issues)
 - 支持專案：[愛發電 — ifdian.net/a/singapore](https://ifdian.net/a/singapore)（僅列於 README，應用程式內不顯示）
 
 ## 開源授權

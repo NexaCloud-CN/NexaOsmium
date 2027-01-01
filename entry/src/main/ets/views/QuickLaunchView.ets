@@ -4,12 +4,11 @@ import { Layout } from '../common/Layout';
 import { T } from '../common/I18n';
 import { Device, QuickApp } from '../models/Models';
 import { DeviceIdentity } from '../services/DeviceIdentity';
-import { EmptyState, PageHeader } from '../components/Basics';
+import { EmptyState, IconButton, PageHeader } from '../components/Basics';
 
 /**
- * Quick launch. The empty state mirrors the Android client's single large
- * card; once hosts publish apps the page becomes a quiet grouped list with
- * category chips above it.
+ * Quick launch: apps published by signed-in hosts, shown as a compact grid
+ * with search and category filters.
  */
 @Component
 export struct QuickLaunchView {
@@ -39,12 +38,6 @@ export struct QuickLaunchView {
     return QuickApp.canLaunch(app, DeviceIdentity.findDevice(this.devices, app.deviceId), this.userId);
   }
 
-  private launchLabel(app: QuickApp): string {
-    if (!app.online) return app.deviceName;
-    const hint = DeviceIdentity.findOnlineDevice(this.devices, app.deviceId)?.connectionHint();
-    return hint ? this.tr(hint) + ' · ' + app.deviceName : app.deviceName;
-  }
-
   private filtered(): QuickApp[] {
     const result: QuickApp[] = [];
     const q = this.query.trim().toLowerCase();
@@ -65,45 +58,62 @@ export struct QuickLaunchView {
     return result;
   }
 
-  @Builder
-  categoryChip(item: string) {
-    Text(this.tr(item))
-      .fontSize(TextStyles.caption)
-      .fontWeight(this.category === item ? FontWeight.Medium : FontWeight.Normal)
-      .fontColor(this.category === item ? C.inkFg(this.isDark) : C.text2(this.isDark))
-      .height(32)
-      .padding({ left: 13, right: 13 })
-      .borderRadius(6)
-      .backgroundColor(this.category === item ? C.ink(this.isDark) : C.card(this.isDark))
-      .border({
-        width: 0.6,
-        color: this.category === item ? C.ink(this.isDark) : C.line(this.isDark)
-      })
-      .onClick(() => {
-        this.category = item;
-      })
+  private tileWidth(): string {
+    const threshold = Layout.isDesktopForm() ? 1280 : 900;
+    if (this.vpWidth >= threshold + 260) {
+      return '24%';
+    }
+    if (this.vpWidth >= threshold) {
+      return '32.4%';
+    }
+    if (this.vpWidth >= 600) {
+      return '49%';
+    }
+    return '100%';
   }
 
   @Builder
-  appRow(app: QuickApp) {
-    Row({ space: 14 }) {
+  categoryChip(item: string) {
+    Column({ space: 5 }) {
+      Text(this.tr(item))
+        .fontSize(TextStyles.body2)
+        .fontWeight(this.category === item ? FontWeight.Medium : FontWeight.Normal)
+        .fontColor(this.category === item ? C.text(this.isDark) : C.text2(this.isDark))
+        .height(24)
+      Row()
+        .width('100%')
+        .height(2)
+        .borderRadius(1)
+        .backgroundColor(this.category === item ? C.ink(this.isDark) : Color.Transparent)
+    }
+    .height(34)
+    .padding({ left: 8, right: 8 })
+    .hoverEffect(HoverEffect.Highlight)
+    .animation({ duration: 160, curve: Curve.EaseOut })
+    .onClick(() => {
+      this.category = item;
+    })
+  }
+
+  @Builder
+  appTile(app: QuickApp) {
+    Row({ space: 12 }) {
       Stack() {
         AppIcon({
           name: app.icon.length > 0 ? app.icon : 'grid',
-          iconSize: 20,
+          iconSize: 17,
           color: this.canLaunch(app) ? C.text2(this.isDark) : C.text4(this.isDark),
           strokeWidth: 1.7
         })
       }
-      .width(42)
-      .height(42)
-      .borderRadius(8)
+      .width(32)
+      .height(32)
+      .borderRadius(C.radiusSmall)
       .backgroundColor(C.fill(this.isDark))
-      .border({ width: 0.6, color: C.line(this.isDark) })
 
-      Column({ space: 4 }) {
+      Column({ space: 3 }) {
         Text(app.name)
-          .fontSize(TextStyles.body)
+          .fontSize(TextStyles.body2)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.canLaunch(app) ? C.text(this.isDark) : C.text3(this.isDark))
           .maxLines(1)
@@ -121,79 +131,26 @@ export struct QuickLaunchView {
       .layoutWeight(1)
 
       if (this.canLaunch(app)) {
-        Stack() {
-          AppIcon({ name: 'play', iconSize: 16, color: C.text2(this.isDark), strokeWidth: 1.8 })
-        }
-        .width(32)
-        .height(32)
+        AppIcon({ name: 'play', iconSize: 15, color: C.brandInk(this.isDark), strokeWidth: 1.8 })
       } else {
         Text(this.tr('离线'))
           .fontSize(TextStyles.tiny)
           .fontColor(C.text3(this.isDark))
       }
     }
-    .width('100%')
-    .height(68)
-    .padding({ left: 16, right: 14 })
+    .width(this.tileWidth())
+    .height(58)
+    .padding({ left: 12, right: 12 })
+    .margin({ bottom: 10 })
+    .borderRadius(Layout.cardRadius())
+    .backgroundColor(C.card(this.isDark))
+    .border({ width: 0.8, color: C.line(this.isDark) })
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(() => {
       if (this.canLaunch(app)) {
         this.onLaunch(app);
       }
     })
-  }
-
-  @Builder
-  refreshAction() {
-    Stack() {
-      AppIcon({ name: 'refresh', iconSize: 21, color: C.text(this.isDark), strokeWidth: 1.9 })
-    }
-    .width(40)
-    .height(40)
-    .margin({ right: 2 })
-    .onClick(() => this.onRefresh())
-  }
-
-  @Builder
-  emptyCard() {
-    Column() {
-      Stack() {
-        AppIcon({ name: 'grid', iconSize: 24, color: C.text2(this.isDark), strokeWidth: 1.6 })
-      }
-      .width(52)
-      .height(52)
-      .borderRadius(10)
-      .backgroundColor(C.fill(this.isDark))
-      .border({ width: 0.6, color: C.line(this.isDark) })
-
-      Text(this.tr('暂无快速启动程序'))
-        .fontSize(17)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(C.text(this.isDark))
-        .margin({ top: 20 })
-
-      Text(this.tr('请在电脑端「快速启动」页面中选择已开启该功能的计算机并添加程序，添加后将自动同步到这里。'))
-        .fontSize(TextStyles.body2)
-        .fontColor(C.text3(this.isDark))
-        .textAlign(TextAlign.Center)
-        .lineHeight(23)
-        .margin({ top: 10 })
-
-      Text(this.tr('刷新列表'))
-        .fontSize(TextStyles.body2)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(C.inkFg(this.isDark))
-        .height(40)
-        .padding({ left: 20, right: 20 })
-        .borderRadius(8)
-        .backgroundColor(C.ink(this.isDark))
-        .margin({ top: 22 })
-        .onClick(() => this.onRefresh())
-    }
-    .width('100%')
-    .padding({ left: 26, right: 26, top: 42, bottom: 42 })
-    .borderRadius(C.radius)
-    .backgroundColor(C.card(this.isDark))
-    .border({ width: 0.6, color: C.line(this.isDark) })
   }
 
   build() {
@@ -204,7 +161,13 @@ export struct QuickLaunchView {
         vpWidth: this.vpWidth,
         topInset: Layout.topInset(this.vpWidth),
         trailing: (): void => {
-          this.refreshAction()
+          IconButton({
+            icon: 'refresh',
+            buttonSize: 36,
+            iconSize: 19,
+            fg: C.text2(this.isDark),
+            onTap: () => this.onRefresh()
+          })
         }
       })
 
@@ -213,18 +176,18 @@ export struct QuickLaunchView {
           Column() {
             if (this.error.length > 0 && this.apps.length > 0) {
               Row({ space: 8 }) {
-                AppIcon({ name: 'alert', iconSize: 14, color: C.text2(this.isDark), strokeWidth: 1.9 })
+                AppIcon({ name: 'alert', iconSize: 14, color: C.text2(this.isDark), strokeWidth: 1.8 })
                 Text(this.tr(this.error))
-                  .fontSize(TextStyles.tiny)
+                  .fontSize(TextStyles.caption)
                   .fontColor(C.text2(this.isDark))
                   .layoutWeight(1)
               }
               .width('100%')
-              .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-              .borderRadius(8)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-              .margin({ top: 10, bottom: 10 })
+              .padding({ left: 12, right: 12, top: 9, bottom: 9 })
+              .borderRadius(C.radiusSmall)
+              .backgroundColor(C.card(this.isDark))
+              .border({ width: 0.8, color: C.line(this.isDark) })
+              .margin({ bottom: 10 })
             }
 
             if (this.loading && this.apps.length === 0) {
@@ -232,13 +195,13 @@ export struct QuickLaunchView {
                 LoadingProgress()
                   .width(24)
                   .height(24)
-                  .color(C.text2(this.isDark))
+                  .color(C.text3(this.isDark))
                 Text(this.tr('正在同步快捷启动'))
                   .fontSize(TextStyles.caption)
                   .fontColor(C.text3(this.isDark))
               }
               .width('100%')
-              .padding({ top: 80, bottom: 80 })
+              .padding({ top: 64, bottom: 64 })
             } else if (this.apps.length === 0 && this.error.length > 0) {
               EmptyState({
                 icon: 'alert',
@@ -249,44 +212,55 @@ export struct QuickLaunchView {
                 onAction: () => this.onRefresh()
               })
             } else if (this.apps.length === 0) {
-              this.emptyCard()
+              EmptyState({
+                icon: 'grid',
+                title: '暂无快速启动程序',
+                subtitle: '在电脑端添加程序后，会自动显示在这里。',
+                isDark: this.isDark,
+                action: '刷新列表',
+                onAction: () => this.onRefresh()
+              })
             } else {
+              // ---- Search and filters --------------------------------------
               Row({ space: 8 }) {
-                AppIcon({ name: 'search', iconSize: 17, color: C.text3(this.isDark), strokeWidth: 1.9 })
-                TextInput({ placeholder: this.tr('搜索应用或设备'), text: this.query })
-                  .placeholderColor(C.text3(this.isDark))
-                  .fontColor(C.text(this.isDark))
-                  .fontSize(TextStyles.body2)
-                  .backgroundColor(Color.Transparent)
-                  .padding(0)
-                  .height(44)
-                  .layoutWeight(1)
-                  .onChange((value: string) => {
-                    this.query = value;
-                  })
-                if (this.query.length > 0) {
-                  Stack() {
-                    AppIcon({ name: 'x', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 2 })
+                Row({ space: 8 }) {
+                  AppIcon({ name: 'search', iconSize: 16, color: C.text3(this.isDark), strokeWidth: 1.8 })
+                  TextInput({ placeholder: this.tr('搜索应用或设备'), text: this.query })
+                    .placeholderColor(C.text3(this.isDark))
+                    .fontColor(C.text(this.isDark))
+                    .fontSize(TextStyles.body2)
+                    .backgroundColor(Color.Transparent)
+                    .padding(0)
+                    .height(40)
+                    .layoutWeight(1)
+                    .onChange((value: string) => {
+                      this.query = value;
+                    })
+                  if (this.query.length > 0) {
+                    Stack() {
+                      AppIcon({ name: 'x', iconSize: 11, color: C.text3(this.isDark), strokeWidth: 2 })
+                    }
+                    .width(20)
+                    .height(20)
+                    .borderRadius(10)
+                    .backgroundColor(C.fillStrong(this.isDark))
+                    .onClick(() => {
+                      this.query = '';
+                    })
                   }
-                  .width(20)
-                  .height(20)
-                  .borderRadius(10)
-                  .backgroundColor(C.fillStrong(this.isDark))
-                  .onClick(() => {
-                    this.query = '';
-                  })
                 }
+                .height(40)
+                .padding({ left: 12, right: 10 })
+                .borderRadius(C.radiusSmall)
+                .backgroundColor(C.card(this.isDark))
+                .border({ width: 0.8, color: C.lineStrong(this.isDark) })
+                .layoutWeight(1)
               }
               .width('100%')
-              .height(44)
-              .padding({ left: 14, right: 12 })
-              .borderRadius(8)
-              .backgroundColor(C.fill(this.isDark))
-              .border({ width: 0.6, color: C.line(this.isDark) })
-              .margin({ top: 4 })
+              .margin({ top: 2 })
 
               Scroll() {
-                Row({ space: 8 }) {
+                Row({ space: 2 }) {
                   ForEach(this.categories, (item: string) => {
                     this.categoryChip(item)
                   }, (item: string) => item)
@@ -296,7 +270,7 @@ export struct QuickLaunchView {
               .scrollable(ScrollDirection.Horizontal)
               .scrollBar(BarState.Off)
               .edgeEffect(EdgeEffect.Spring)
-              .margin({ top: 12 })
+              .margin({ top: 10 })
 
               if (this.filtered().length === 0) {
                 EmptyState({
@@ -307,33 +281,23 @@ export struct QuickLaunchView {
                 })
                 .margin({ top: 16 })
               } else {
-                Column() {
-                  ForEach(this.filtered(), (app: QuickApp, index: number) => {
-                    this.appRow(app)
-                    if (index < this.filtered().length - 1) {
-                      Divider()
-                        .strokeWidth(0.5)
-                        .color(C.line(this.isDark))
-                        .margin({ left: 68, right: 14 })
-                    }
-                  }, (app: QuickApp) => app.id + '|' + app.name + '|' + app.online + '|' + app.deviceName)
+                Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+                  ForEach(this.filtered(), (app: QuickApp) => {
+                    this.appTile(app)
+                  }, (app: QuickApp) => app.id + '|' + app.name + '|' + app.online + '|' + app.deviceName + '|' + this.category)
                 }
                 .width('100%')
-                .borderRadius(C.radius)
-                .backgroundColor(C.card(this.isDark))
-                .border({ width: 0.6, color: C.line(this.isDark) })
-                .clip(true)
                 .margin({ top: 14 })
               }
             }
 
             Column()
               .width('100%')
-              .height(124)
+              .height(Layout.isDesktopForm() ? 48 : 24)
           }
           .width('100%')
-          .constraintSize({ maxWidth: Layout.formMax(this.vpWidth) })
-          .padding({ left: C.pagePadding, right: C.pagePadding, top: 12 })
+          .constraintSize({ maxWidth: Layout.contentMax(this.vpWidth) })
+          .padding({ left: Layout.pagePadding(), right: Layout.pagePadding(), top: 8 })
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)

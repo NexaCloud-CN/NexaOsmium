@@ -40,11 +40,11 @@ struct InputShell {
       this.content()
     }
     .width('100%')
-    .height(52)
-    .padding({ left: 14, right: 12 })
-    .borderRadius(10)
+    .height(44)
+    .padding({ left: 12, right: 10 })
+    .borderRadius(C.radiusSmall)
     .backgroundColor(C.fill(this.isDark))
-    .border({ width: 0.6, color: C.line(this.isDark) })
+    .border({ width: 0.8, color: C.lineStrong(this.isDark) })
   }
 }
 
@@ -912,28 +912,31 @@ export struct LoginView {
       Text(this.tr('登录'))
         .fontSize(TextStyles.body2)
         .fontWeight(this.authTab === 'login' ? FontWeight.Medium : FontWeight.Normal)
-        .fontColor(this.authTab === 'login' ? C.text(this.isDark) : C.text3(this.isDark))
+        .fontColor(this.authTab === 'login' ? C.brandInk(this.isDark) : C.text3(this.isDark))
         .textAlign(TextAlign.Center)
         .layoutWeight(1)
         .height(38)
         .borderRadius(6)
-        .backgroundColor(this.authTab === 'login' ? (this.isDark ? '#35332E' : '#FFFFFF') : Color.Transparent)
+        .backgroundColor(this.authTab === 'login' ? C.card(this.isDark) : Color.Transparent)
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => this.switchTab('login'))
 
       Text(this.tr('注册'))
         .fontSize(TextStyles.body2)
         .fontWeight(this.authTab === 'register' ? FontWeight.Medium : FontWeight.Normal)
-        .fontColor(this.authTab === 'register' ? C.text(this.isDark) : C.text3(this.isDark))
+        .fontColor(this.authTab === 'register' ? C.brandInk(this.isDark) : C.text3(this.isDark))
         .textAlign(TextAlign.Center)
         .layoutWeight(1)
         .height(38)
         .borderRadius(6)
-        .backgroundColor(this.authTab === 'register' ? (this.isDark ? '#35332E' : '#FFFFFF') : Color.Transparent)
+        .backgroundColor(this.authTab === 'register' ? C.card(this.isDark) : Color.Transparent)
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => this.switchTab('register'))
     }
     .width('100%')
     .padding(3)
-    .borderRadius(8)
+    .margin({ top: 20 })
+    .borderRadius(C.radiusSmall)
     .backgroundColor(C.fill(this.isDark))
   }
 
@@ -946,14 +949,15 @@ export struct LoginView {
         white: provider === 'wechat'
       })
     }
-    .width(50)
-    .height(50)
-    .borderRadius(25)
-    .backgroundColor(provider === 'wechat' ? '#07C160' : (this.isDark ? '#22201C' : '#FFFFFF'))
+    .width(46)
+    .height(46)
+    .borderRadius(23)
+    .backgroundColor(provider === 'wechat' ? '#07C160' : C.card(this.isDark))
     .border({
       width: provider === 'wechat' ? 0 : 1,
-      color: provider === 'wechat' ? '#07C160' : (this.isDark ? '#1AFFFFFF' : '#DED8C9')
+      color: provider === 'wechat' ? '#07C160' : C.lineStrong(this.isDark)
     })
+    .hoverEffect(HoverEffect.Highlight)
     .opacity(this.oauthEnabled() ? 1 : 0.45)
     .onClick(() => {
       if (this.oauthEnabled() && this.oauthProviders.isAvailable(provider)) {
@@ -1101,29 +1105,29 @@ export struct LoginView {
         .fontSize(TextStyles.body)
         .fontWeight(FontWeight.Medium)
         .fontColor(C.inkFg(this.isDark))
-      AppIcon({ name: 'arrowRight', iconSize: 17, color: C.inkFg(this.isDark), strokeWidth: 1.9 })
     }
     .justifyContent(FlexAlign.Center)
     .width('100%')
-    .height(50)
-    .borderRadius(10)
+    .height(46)
+    .borderRadius(C.radiusSmall)
     .backgroundColor(C.ink(this.isDark))
     .opacity(busy ? 0.75 : 1)
     .margin({ top: 18 })
+    .hoverEffect(HoverEffect.Highlight)
     .onClick(action)
   }
 
   @Builder
   passwordLoginForm() {
     Column() {
-      Text(this.tr('登录 NexaOsmium'))
-        .fontSize(25)
+      Text(this.tr('登录'))
+        .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .fontColor(C.text(this.isDark))
         .width('100%')
-        .margin({ top: 26 })
+        .margin({ top: 24 })
 
-      Text(this.tr('使用 Osmium 账号登录，同步设备、连接记录与快捷启动'))
+      Text(this.tr('登录后同步设备与快捷启动'))
         .fontSize(TextStyles.caption)
         .fontColor(C.text3(this.isDark))
         .lineHeight(19)
@@ -1139,7 +1143,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(InputType.Password)
               .enterKeyType(EnterKeyType.Done)
@@ -1172,7 +1176,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(InputType.Email)
               .enterKeyType(EnterKeyType.Next)
@@ -1189,7 +1193,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(this.showPassword ? InputType.Normal : InputType.Password)
               .showPasswordIcon(false)
@@ -1251,14 +1255,14 @@ export struct LoginView {
   @Builder
   registerForm() {
     Column() {
-      Text(this.tr('创建 NexaOsmium 账号'))
-        .fontSize(25)
+      Text(this.tr('注册'))
+        .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .fontColor(C.text(this.isDark))
         .width('100%')
-        .margin({ top: 26 })
+        .margin({ top: 24 })
 
-      Text(this.tr('注册后将自动登录，设备与快启数据即刻同步'))
+      Text(this.tr('注册后会自动登录'))
         .fontSize(TextStyles.caption)
         .fontColor(C.text3(this.isDark))
         .lineHeight(19)
@@ -1297,7 +1301,7 @@ export struct LoginView {
             .justifyContent(FlexAlign.Center)
             .width('100%')
             .height(48)
-            .borderRadius(10)
+            .borderRadius(C.radiusSmall)
             .backgroundColor(C.ink(this.isDark))
             .opacity(this.oauthEnabled() ? 1 : 0.6)
             .margin({ top: 6 })
@@ -1323,7 +1327,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(InputType.Email)
               .onChange((value: string) => {
@@ -1339,7 +1343,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .onChange((value: string) => {
                 this.regUsername = value;
@@ -1357,7 +1361,7 @@ export struct LoginView {
                   .fontSize(TextStyles.body2)
                   .backgroundColor(Color.Transparent)
                   .padding(0)
-                  .height(50)
+                  .height(44)
                   .layoutWeight(1)
                   .maxLength(8)
                   .onChange((value: string) => {
@@ -1366,9 +1370,9 @@ export struct LoginView {
                   })
               }
               .layoutWeight(1)
-              .height(52)
+              .height(44)
               .padding({ left: 14 })
-              .borderRadius(10)
+              .borderRadius(C.radiusSmall)
               .backgroundColor(C.fill(this.isDark))
               .border({ width: 0.6, color: C.line(this.isDark) })
 
@@ -1379,9 +1383,9 @@ export struct LoginView {
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.regCooldown > 0 || this.regSending ? C.text4(this.isDark) : C.text2(this.isDark))
                 .textAlign(TextAlign.Center)
-                .height(52)
+                .height(44)
                 .padding({ left: 12, right: 12 })
-                .borderRadius(10)
+                .borderRadius(C.radiusSmall)
                 .backgroundColor(C.fill(this.isDark))
                 .border({ width: 0.6, color: C.line(this.isDark) })
                 .onClick(() => this.sendRegCode())
@@ -1396,7 +1400,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(InputType.Password)
               .showPasswordIcon(false)
@@ -1413,7 +1417,7 @@ export struct LoginView {
               .fontSize(TextStyles.body2)
               .backgroundColor(Color.Transparent)
               .padding(0)
-              .height(50)
+              .height(44)
               .layoutWeight(1)
               .type(InputType.Password)
               .showPasswordIcon(false)
@@ -1451,17 +1455,24 @@ export struct LoginView {
     Scroll() {
       Row() {
         Column() {
-          this.brandHeader()
+          Column() {
+            this.brandHeader()
 
-          this.segmentTabs()
+            this.segmentTabs()
 
-          if (this.authTab === 'login') {
-            this.passwordLoginForm()
-          } else {
-            this.registerForm()
+            if (this.authTab === 'login') {
+              this.passwordLoginForm()
+            } else {
+              this.registerForm()
+            }
+
+            this.oauthSection()
           }
-
-          this.oauthSection()
+          .width('100%')
+          .padding({ left: 24, right: 24, top: 24, bottom: 24 })
+          .borderRadius(C.radius)
+          .backgroundColor(C.card(this.isDark))
+          .border({ width: 0.8, color: C.line(this.isDark) })
 
           Row({ space: 5 }) {
             Circle()
@@ -1470,15 +1481,15 @@ export struct LoginView {
               .fill(C.green)
             Text('api.osmiumremote.org')
               .fontSize(TextStyles.tiny)
-              .fontColor(C.text4(this.isDark))
+              .fontColor(C.text3(this.isDark))
           }
           .justifyContent(FlexAlign.Center)
           .width('100%')
-          .margin({ top: 26, bottom: 24 })
+          .margin({ top: 18, bottom: 24 })
         }
         .width('100%')
-        .constraintSize({ maxWidth: this.pageMax() })
-        .padding({ left: C.pagePadding, right: C.pagePadding, top: 24, bottom: 24 })
+        .constraintSize({ maxWidth: 460 })
+        .padding({ left: C.pagePadding, right: C.pagePadding, top: 24, bottom: 12 })
       }
       .width('100%')
       .justifyContent(FlexAlign.Center)
@@ -1541,7 +1552,7 @@ export struct LoginView {
             .maxLength(6)
             .backgroundColor(C.fill(this.isDark))
             .border({ width: 0.6, color: C.line(this.isDark) })
-            .borderRadius(10)
+            .borderRadius(C.radiusSmall)
             .onChange((value: string) => {
               this.twoFaCode = value;
               this.twoFaError = '';
@@ -1629,7 +1640,7 @@ export struct LoginView {
                 .fontSize(TextStyles.body2)
                 .backgroundColor(Color.Transparent)
                 .padding(0)
-                .height(50)
+                .height(44)
                 .layoutWeight(1)
                 .type(InputType.Email)
                 .onChange((value: string) => {
@@ -1661,7 +1672,7 @@ export struct LoginView {
                   }
                   .width(20)
                   .height(20)
-                  .borderRadius(10)
+                  .borderRadius(C.radiusSmall)
                   .border({
                     width: 1.5,
                     color: this.recChannelIdx === index ? C.ink(this.isDark) : C.lineStrong(this.isDark)
@@ -1683,7 +1694,7 @@ export struct LoginView {
                 }
                 .width('100%')
                 .padding({ left: 14, right: 14, top: 11, bottom: 11 })
-                .borderRadius(10)
+                .borderRadius(C.radiusSmall)
                 .backgroundColor(this.recChannelIdx === index ? C.inkSoft(this.isDark) : C.fill(this.isDark))
                 .onClick(() => {
                   this.recChannelIdx = index;
@@ -1705,7 +1716,7 @@ export struct LoginView {
                 .fontSize(TextStyles.body2)
                 .backgroundColor(Color.Transparent)
                 .padding(0)
-                .height(50)
+                .height(44)
                 .layoutWeight(1)
                 .type(InputType.Email)
                 .onChange((value: string) => {
@@ -1743,7 +1754,7 @@ export struct LoginView {
                   .fontSize(TextStyles.body2)
                   .backgroundColor(Color.Transparent)
                   .padding(0)
-                  .height(50)
+                  .height(44)
                   .layoutWeight(1)
                   .maxLength(8)
                   .onChange((value: string) => {
@@ -1759,7 +1770,7 @@ export struct LoginView {
                   .fontSize(TextStyles.body2)
                   .backgroundColor(Color.Transparent)
                   .padding(0)
-                  .height(50)
+                  .height(44)
                   .layoutWeight(1)
                   .type(InputType.Password)
                   .showPasswordIcon(false)
@@ -1776,7 +1787,7 @@ export struct LoginView {
                   .fontSize(TextStyles.body2)
                   .backgroundColor(Color.Transparent)
                   .padding(0)
-                  .height(50)
+                  .height(44)
                   .layoutWeight(1)
                   .type(InputType.Password)
                   .showPasswordIcon(false)
@@ -1858,7 +1869,7 @@ export struct LoginView {
         .width(40)
         .height(40)
         .justifyContent(FlexAlign.Center)
-        .borderRadius(10)
+        .borderRadius(C.radiusSmall)
         .backgroundColor(C.fill(this.isDark))
         .onClick(() => this.closeChallenge())
 

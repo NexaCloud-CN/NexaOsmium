@@ -1,4 +1,5 @@
 import { deviceInfo } from '@kit.BasicServicesKit';
+import { C } from './Theme';
 
 /** A selectable device form shown during onboarding and in Settings. */
 export class DeviceFormOption {
@@ -82,29 +83,85 @@ export class Layout {
     return DeviceForms.normalize(value);
   }
 
-  static isDesktopForm(): boolean {
+  /** Selected shell mode: 'auto' (screen size + ratio), 'mobile' or 'desktop'. */
+  static uiMode(): string {
+    const value = AppStorage.get<string>('uiMode');
+    if (value === undefined || value.length === 0) {
+      return 'auto';
+    }
+    return value;
+  }
+
+  static setWindowSize(width: number, height: number): void {
+    AppStorage.setOrCreate('vpWidth', width);
+    AppStorage.setOrCreate('vpHeight', height);
+  }
+
+  private static autoDesktop(): boolean {
+    const width = AppStorage.get<number>('vpWidth');
+    const height = AppStorage.get<number>('vpHeight');
+    if (width !== undefined && width > 0) {
+      const h = height !== undefined && height > 0 ? height : width * 0.62;
+      return width >= 960 && width / h >= 1.3;
+    }
     return DeviceForms.isDesktop(Layout.deviceForm());
   }
 
+  /**
+   * Desktop shell decision. The setting can force mobile or desktop;
+   * 'auto' follows the actual window width and aspect ratio so phones stay
+   * mobile in landscape while PCs and wide foldables switch to the desktop
+   * shell automatically.
+   */
+  static isDesktopForm(): boolean {
+    const mode = Layout.uiMode();
+    if (mode === 'desktop') {
+      return true;
+    }
+    if (mode === 'mobile') {
+      return false;
+    }
+    return Layout.autoDesktop();
+  }
+
+  /** Device form after applying the effective shell mode. */
+  static effectiveForm(): string {
+    const raw = Layout.deviceForm();
+    if (Layout.isDesktopForm()) {
+      return raw === 'foldpc' ? 'foldpc' : 'pc';
+    }
+    if (raw === 'pc' || raw === 'foldpc') {
+      return 'phone';
+    }
+    return raw;
+  }
+
   static isFoldForm(): boolean {
-    const form = Layout.deviceForm();
+    const form = Layout.effectiveForm();
     return form === 'trifold' || form === 'foldpc';
   }
 
   /** Desktop forms always use the Windows-style sidebar/titlebar shell. */
   static useSidebar(vpWidth: number): boolean {
-    return DeviceForms.isDesktop(Layout.deviceForm());
+    return Layout.isDesktopForm();
   }
 
-  /** Sidebar width; collapses to an icon rail on narrow windows. */
+  /** Sidebar width; collapses to an icon rail when the window is narrow. */
+  static readonly RAIL_WIDTH: number = 56;
+
   static sidebarWidth(vpWidth: number = 4000): number {
-    if (vpWidth < 560) {
-      return 68;
+    if (vpWidth < 640) {
+      return Layout.RAIL_WIDTH;
     }
-    if (vpWidth < 720) {
-      return 184;
+    if (vpWidth < 820) {
+      return 200;
     }
-    return Layout.deviceForm() === 'foldpc' ? 224 : 248;
+    return Layout.effectiveForm() === 'foldpc' ? 232 : 256;
+  }
+
+  /** Card radius: compact desktop corners, softer 16vp cards on mobile. */
+  static cardRadius(): number {
+    return Layout.isDesktopForm() ? C.radius : C.radiusLarge;
   }
 
   /** Phone/tablet portrait breakpoint, in vp. */
@@ -122,12 +179,12 @@ export class Layout {
 
   /** Maximum reading width; keeps single-column pages comfortable on a PC. */
   static contentMax(vpWidth: number): number {
-    const form = Layout.deviceForm();
-    if (form === 'pc' && vpWidth >= 1100) {
-      return 1240;
+    const form = Layout.effectiveForm();
+    if (form === 'pc') {
+      return 1200;
     }
-    if (form === 'foldpc' && vpWidth >= 1000) {
-      return 1120;
+    if (form === 'foldpc') {
+      return 1080;
     }
     if (form === 'tablet' || form === 'trifold') {
       return 1060;
@@ -143,23 +200,23 @@ export class Layout {
 
   /** Keeps form-like pages (connect, settings) readable on wide screens. */
   static formMax(vpWidth: number): number {
-    const form = Layout.deviceForm();
+    const form = Layout.effectiveForm();
     if (form === 'pc') {
-      return 760;
+      return 820;
     }
     if (form === 'foldpc') {
-      return 700;
+      return 760;
     }
     if (form === 'tablet' || form === 'trifold') {
-      return 680;
+      return 720;
     }
     return vpWidth >= 900 ? 620 : 4000;
   }
 
   static pagePadding(): number {
-    const form = Layout.deviceForm();
+    const form = Layout.effectiveForm();
     if (form === 'pc' || form === 'foldpc') {
-      return 28;
+      return 32;
     }
     if (form === 'tablet' || form === 'trifold') {
       return 24;
@@ -167,9 +224,23 @@ export class Layout {
     return 20;
   }
 
-  /** Device cards per row. */
+  /**
+   * Device cards per row. Desktop can show three cards on a wide window;
+   * the threshold is based on the content width, not the raw window width.
+   */
   static deviceColumns(vpWidth: number): number {
-    const form = Layout.deviceForm();
+    const form = Layout.effectiveForm();
+    if (form === 'pc' || form === 'foldpc') {
+      const pane = vpWidth < 640 ? Layout.RAIL_WIDTH : Layout.sidebarWidth(vpWidth);
+      const content = vpWidth - pane - Layout.pagePadding() * 2;
+      if (content >= 1040) {
+        return 3;
+      }
+      if (content >= 600) {
+        return 2;
+      }
+      return 1;
+    }
     if (form === 'trifold' || form === 'tablet') {
       if (vpWidth >= 980) {
         return 3;
@@ -179,10 +250,7 @@ export class Layout {
       }
       return 1;
     }
-    if (vpWidth >= 1120) {
-      return 2;
-    }
-    if (vpWidth >= 720) {
+    if (vpWidth >= 900) {
       return 2;
     }
     return 1;
@@ -191,17 +259,17 @@ export class Layout {
   static deviceCardWidth(vpWidth: number): string {
     const columns = Layout.deviceColumns(vpWidth);
     if (columns === 3) {
-      return '32%';
+      return '32.4%';
     }
     if (columns === 2) {
-      return '48.8%';
+      return '49%';
     }
     return '100%';
   }
 
   /** Quick-launch tiles per row. */
   static quickColumns(vpWidth: number): number {
-    const form = Layout.deviceForm();
+    const form = Layout.effectiveForm();
     if (form === 'trifold' || form === 'tablet') {
       if (vpWidth >= 1040) {
         return 6;
@@ -265,9 +333,8 @@ export class Layout {
 
   /** Extra breathing room above content for the status bar and window chrome. */
   static topInset(vpWidth: number): number {
-    const form = Layout.deviceForm();
-    if (form === 'pc' || form === 'foldpc') {
-      return vpWidth < 900 ? 34 : 24;
+    if (Layout.isDesktopForm()) {
+      return vpWidth < 900 ? 20 : 12;
     }
     if (vpWidth >= 1000) {
       return 20;

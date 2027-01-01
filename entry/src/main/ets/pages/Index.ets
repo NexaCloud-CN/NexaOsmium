@@ -18,8 +18,7 @@ import { ThemeManager } from '../services/ThemeManager';
 import { SystemBars } from '../common/SystemBars';
 import { OsmiumApi } from '../services/OsmiumApi';
 import { HostService } from '../services/HostService';
-import { AppLock, LockCheck } from '../services/AppLock';
-import { PinPad } from '../components/PinPad';
+import { KnockInvite, KnockShareService } from '../services/KnockShareService';
 import { DevicesView } from '../views/DevicesView';
 import { QuickLaunchView } from '../views/QuickLaunchView';
 import { ConnectView } from '../views/ConnectView';
@@ -48,6 +47,9 @@ struct Index {
   @StorageLink('lang') lang: string = 'zh-Hans';
   @StorageLink('onboarding_done') onboardingDone: boolean = false;
   @StorageLink('deviceForm') deviceForm: string = 'phone';
+  @StorageLink('uiMode') uiMode: string = 'auto';
+  @StorageLink('knockShareEnabled') @Watch('onKnockShareSetting') knockShareEnabled: boolean = false;
+  @StorageLink('pendingShareLink') @Watch('onPendingShareLink') pendingShareLink: string = '';
 
   private tr(key: string): string {
     return T.tl(key, this.lang);
@@ -74,15 +76,9 @@ struct Index {
   @State renameText: string = '';
   @State vpWidth: number = 360;
   @State bottomInset: number = 0;
-  @State locked: boolean = false;
-  @State lockPin: string = '';
-  @State lockError: string = '';
-  @State lockBusy: boolean = false;
-  @State lockRemaining: number = AppLock.MAX_ATTEMPTS;
-  @State lockSeconds: number = 0;
+  @State sidebarCollapsed: boolean = false;
 
   private lastReload: number = 0;
-  private lockTicker: number = -1;
 
   private navEntries: ShellNav[] = [
     new ShellNav('设备', 'devices', '管理已绑定的远程设备'),
@@ -95,10 +91,8 @@ struct Index {
     this.bootstrap();
     this.syncSystemBars();
     this.bindWindowSize();
-  }
-
-  aboutToDisappear(): void {
-    this.stopLockTicker();
+    this.onKnockShareSetting();
+    this.handlePendingShareLink();
   }
 
   private bindWindowSize(): void {
@@ -106,13 +100,41 @@ struct Index {
     window.getLastWindow(context).then((win: window.Window) => {
       const rect = win.getWindowProperties().windowRect;
       this.vpWidth = px2vp(rect.width);
+      Layout.setWindowSize(px2vp(rect.width), px2vp(rect.height));
       this.syncBottomInset(win);
       win.on('windowSizeChange', (size: window.Size) => {
         this.vpWidth = px2vp(size.width);
+        Layout.setWindowSize(px2vp(size.width), px2vp(size.height));
         this.syncBottomInset(win);
       });
     }).catch(() => {
     });
+  }
+
+  private onKnockShareSetting(): void {
+    const context = getContext(this) as common.UIAbilityContext;
+    if (this.knockShareEnabled) {
+      KnockShareService.shared().start(context);
+    } else {
+      KnockShareService.shared().stop();
+    }
+  }
+
+  private onPendingShareLink(): void {
+    this.handlePendingShareLink();
+  }
+
+  private handlePendingShareLink(): void {
+    if (this.pendingShareLink.length === 0 || !this.onboardingDone || this.showLogin || this.session === null) {
+      return;
+    }
+    const invite: KnockInvite | null = KnockShareService.parseInvite(this.pendingShareLink);
+    this.pendingShareLink = '';
+    if (invite === null) {
+      return;
+    }
+    const name = invite.deviceName.length > 0 ? invite.deviceName : this.tr('远程设备');
+    this.openSession(invite.deviceId, name, invite.accessCode, false);
   }
 
   private syncBottomInset(win: window.Window): void {
@@ -128,7 +150,7 @@ struct Index {
 
   /** Height reserved above the floating dock so content stops above it. */
   private dockReserve(): number {
-    return 54 + this.bottomInset + 12;
+    return 60 + this.bottomInset + 8;
   }
 
   onPageShow(): void {
@@ -154,6 +176,7 @@ struct Index {
     if (this.session !== null && Date.now() - this.lastReload > 60000) {
       this.reload();
     }
+    this.handlePendingShareLink();
     this.syncSystemBars();
   }
 
@@ -163,16 +186,6 @@ struct Index {
   }
 
   private bootstrap(): void {
-    this.locked = AppLock.isEnabled();
-    if (this.locked) {
-      const state = AppLock.status();
-      this.lockRemaining = state.remainingAttempts;
-      this.lockSeconds = state.lockedSeconds;
-      if (this.lockSeconds > 0) {
-        this.lockError = this.trf('尝试次数过多，请 {0} 秒后再试', this.lockSeconds.toString());
-      }
-      this.startLockTicker();
-    }
     this.history = Store.loadHistory();
     const saved = Store.loadSession();
     if (saved !== null && !saved.isDemo && (saved.stoken.length === 0 || saved.ltoken.length === 0)) {
@@ -293,7 +306,7 @@ struct Index {
       secondaryButton: {
         value: 'GitHub Issue',
         action: () => {
-          this.openExternal('https://github.com/NexaCloud-CN/NexaOsmium/issues');
+          this.openExternal('https://github.com/nexacloud-cn/nexaosmium/issues');
         }
       }
     });
@@ -551,99 +564,11 @@ struct Index {
     this.syncSystemBars();
     this.toast(this.trf('欢迎回来，{0}', session.displayName()));
     this.reload(true);
-  }
-
-  private startLockTicker(): void {
-    if (this.lockTicker >= 0) {
-      return;
-    }
-    this.lockTicker = setInterval(() => {
-      if (this.lockSeconds > 0) {
-        this.lockSeconds = this.lockSeconds - 1;
-        if (this.lockSeconds === 0) {
-          this.lockError = '';
-          const state = AppLock.status();
-          this.lockRemaining = state.remainingAttempts;
-        } else {
-          this.lockError = this.trf('尝试次数过多，请 {0} 秒后再试', this.lockSeconds.toString());
-        }
-      }
-    }, 1000);
-  }
-
-  private stopLockTicker(): void {
-    if (this.lockTicker >= 0) {
-      clearInterval(this.lockTicker);
-      this.lockTicker = -1;
-    }
-  }
-
-  private addLockDigit(digit: string): void {
-    if (this.lockBusy || this.lockSeconds > 0 || this.lockPin.length >= AppLock.PIN_LENGTH) {
-      return;
-    }
-    this.lockPin = this.lockPin + digit;
-    this.lockError = '';
-    if (this.lockPin.length === AppLock.PIN_LENGTH) {
-      this.submitLock();
-    }
-  }
-
-  private removeLockDigit(): void {
-    if (this.lockBusy) {
-      return;
-    }
-    this.lockPin = this.lockPin.slice(0, Math.max(0, this.lockPin.length - 1));
-  }
-
-  private async submitLock(): Promise<void> {
-    if (this.lockBusy || this.lockSeconds > 0) {
-      return;
-    }
-    this.lockBusy = true;
-    try {
-      const result: LockCheck = await AppLock.verify(this.lockPin);
-      if (result.ok) {
-        this.locked = false;
-        this.lockPin = '';
-        this.lockError = '';
-        this.lockSeconds = 0;
-        this.stopLockTicker();
-        this.syncSystemBars();
-      } else {
-        this.lockPin = '';
-        if (result.lockedSeconds > 0) {
-          this.lockSeconds = result.lockedSeconds;
-          this.lockError = this.trf('尝试次数过多，请 {0} 秒后再试', this.lockSeconds.toString());
-          this.startLockTicker();
-        } else {
-          this.lockRemaining = result.remainingAttempts;
-          this.lockError = this.trf('密码错误，还可尝试 {0} 次', this.lockRemaining.toString());
-        }
-      }
-    } catch (e) {
-      this.lockPin = '';
-      this.lockError = this.tr('密码错误，请重试');
-    } finally {
-      this.lockBusy = false;
-    }
-  }
-
-  private forgotPin(): void {
-    AlertDialog.show({
-      title: this.tr('忘记密码？'),
-      message: this.tr('应用锁密码无法找回。为避免绕过应用锁，请卸载并重新安装 NexaOsmium；本机登录状态与设置将被清除。'),
-      autoCancel: true,
-      primaryButton: {
-        value: this.tr('知道了'),
-        action: () => {
-        }
-      }
-    });
+    this.handlePendingShareLink();
   }
 
   private desktopMode(): boolean {
-    return DeviceForms.isDesktop(this.deviceForm);
+    return Layout.isDesktopForm();
   }
 
   private formLabel(): string {
@@ -658,102 +583,6 @@ struct Index {
 
   private onTabSelected(index: number): void {
     this.tab = index;
-  }
-
-  @Builder
-  lockScreen() {
-    Stack() {
-      Column()
-        .width('100%')
-        .height('100%')
-        .linearGradient({ angle: 180, colors: C.pageGradient(this.isDark) })
-
-      Scroll() {
-        Column() {
-          Image($r('app.media.nexa_logo'))
-            .width(58)
-            .height(58)
-            .objectFit(ImageFit.Contain)
-            .borderRadius(16)
-
-          Text(this.tr('输入密码'))
-            .fontSize(22)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C.text(this.isDark))
-            .letterSpacing(-0.2)
-            .margin({ top: 16 })
-
-          Row({ space: 6 }) {
-            AppIcon({ name: 'lock', iconSize: 12, color: C.text3(this.isDark), strokeWidth: 2 })
-            Text(this.tr('NexaOsmium 已锁定'))
-              .fontSize(TextStyles.body2)
-              .fontColor(C.text3(this.isDark))
-          }
-          .margin({ top: 6 })
-
-          Row({ space: 18 }) {
-            ForEach([0, 1, 2, 3], (index: number) => {
-              Stack()
-                .width(14)
-                .height(14)
-                .borderRadius(7)
-                .backgroundColor(index < this.lockPin.length ? C.text(this.isDark) : Color.Transparent)
-                .border({
-                  width: index < this.lockPin.length ? 0 : 1.3,
-                  color: index < this.lockPin.length ? C.text(this.isDark) : C.text4(this.isDark)
-                })
-            }, (index: number) => index.toString())
-          }
-          .justifyContent(FlexAlign.Center)
-          .margin({ top: 28 })
-
-          Text(this.lockError.length > 0 ? this.lockError : ' ')
-            .fontSize(TextStyles.caption)
-            .fontColor(this.lockError.length > 0 ? C.red : Color.Transparent)
-            .height(20)
-            .margin({ top: 12 })
-
-          if (this.lockSeconds === 0 && this.lockError.length === 0 && this.lockRemaining < AppLock.MAX_ATTEMPTS) {
-            Text(this.trf('还可尝试 {0} 次', this.lockRemaining.toString()))
-              .fontSize(TextStyles.tiny)
-              .fontColor(C.text3(this.isDark))
-              .margin({ top: 2 })
-          }
-
-          PinPad({
-            isDark: this.isDark,
-            inputEnabled: !this.lockBusy && this.lockSeconds === 0,
-            onDigit: (digit: string) => this.addLockDigit(digit),
-            onDelete: () => this.removeLockDigit()
-          })
-            .margin({ top: 8 })
-
-          Text(this.tr('忘记密码？'))
-            .fontSize(TextStyles.caption)
-            .fontColor(C.text3(this.isDark))
-            .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-            .margin({ top: 10 })
-            .onClick(() => this.forgotPin())
-        }
-        .width('100%')
-        .constraintSize({ maxWidth: Layout.formMax(this.vpWidth), minHeight: '100%' })
-        .padding({
-          left: 24,
-          right: 24,
-          top: Layout.topInset(this.vpWidth) + 24,
-          bottom: 24
-        })
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
-      }
-      .width('100%')
-      .height('100%')
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
-    }
-    .width('100%')
-    .height('100%')
-    .linearGradient({ angle: 180, colors: C.pageGradient(this.isDark) })
   }
 
   @Builder
@@ -912,27 +741,20 @@ struct Index {
       } else {
         // Primary action: entering the remote session (ink / paper inversion).
         Row({ space: 12 }) {
-          Column({ space: 2 }) {
-            Text(this.tr('连接到设备'))
-              .fontSize(15.5)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(C.inkFg(this.isDark))
-              .letterSpacing(0.2)
-            Text(this.tr('开始远程桌面或游戏串流'))
-              .fontSize(11.5)
-              .fontColor(C.inkFg(this.isDark))
-              .opacity(0.62)
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
+          Text(this.tr('连接到设备'))
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C.inkFg(this.isDark))
+            .layoutWeight(1)
 
-          AppIcon({ name: 'arrowRight', iconSize: 18, color: C.inkFg(this.isDark), strokeWidth: 2 })
+          AppIcon({ name: 'arrowRight', iconSize: 17, color: C.inkFg(this.isDark), strokeWidth: 2 })
         }
         .width('100%')
-        .height(62)
-        .padding({ left: 18, right: 16 })
-        .borderRadius(10)
+        .height(52)
+        .padding({ left: 16, right: 16 })
+        .borderRadius(C.radiusSmall)
         .backgroundColor(C.ink(this.isDark))
+        .hoverEffect(HoverEffect.Highlight)
         .onClick(() => {
           this.showActions = false;
           this.connectDevice(this.actionDevice);
@@ -940,23 +762,23 @@ struct Index {
 
         // Secondary actions grouped on a single quiet surface.
         Column() {
-          this.sheetRow('edit', '重命名设备', '仅修改本账号中的显示名称', false, true, () => {
+          this.sheetRow('edit', '重命名设备', '', false, true, () => {
             this.renaming = true;
           })
           if (this.actionDevice.allowRemotePower) {
             this.sheetRow('power', this.actionDevice.isOnline ? '远程关机' : '远程开机',
-              '通过主机端执行电源操作', false, false, () => {
+              '', false, false, () => {
                 this.powerDevice();
               })
           }
           if (this.actionDevice.isOnline && this.actionDevice.supportsRemoteUpdate &&
             this.actionDevice.deviceId !== DeviceIdentity.getDeviceId() && !this.requestingRemoteUpdate &&
             this.session !== null && !this.session.isDemo) {
-            this.sheetRow('download', '远程更新', '检查并安装最新可用版本', false, false, () => {
+            this.sheetRow('download', '远程更新', '', false, false, () => {
               this.confirmRemoteUpdate();
             })
           }
-          this.sheetRow('trash', '移除设备', '从账号设备列表中删除', true, false, () => {
+          this.sheetRow('trash', '移除设备', '', true, false, () => {
             this.removeDevice();
           })
         }
@@ -1048,10 +870,10 @@ struct Index {
     .index(this.tab)
     .loop(false)
     .indicator(false)
-    .disableSwipe(false)
+    .disableSwipe(this.desktopMode())
     .cachedCount(1)
-    .duration(250)
-    .curve(Curve.EaseOut)
+    .duration(240)
+    .curve(Curve.Friction)
     .width('100%')
     .layoutWeight(1)
     .onChange((index: number) => {
@@ -1083,258 +905,196 @@ struct Index {
     .height('100%')
   }
 
+  private isRail(): boolean {
+    return this.sidebarCollapsed || this.vpWidth < 640;
+  }
+
+  private sideWidth(): number {
+    if (this.sidebarCollapsed) {
+      return Layout.RAIL_WIDTH;
+    }
+    return Layout.sidebarWidth(this.vpWidth);
+  }
+
+  private toggleSidebar(): void {
+    if (this.vpWidth < 640) {
+      return;
+    }
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+
+  /** NavigationView-style item: accent indicator bar, icon and label. */
   @Builder
   sidebarItem(entry: ShellNav, index: number) {
-    Row({ space: this.vpWidth < 560 ? 0 : 10 }) {
-      if (this.vpWidth >= 560) {
-        Row()
-          .width(2.5)
-          .height(16)
-          .borderRadius(1)
-          .backgroundColor(C.text(this.isDark))
-          .opacity(this.tab === index ? 1 : 0)
-      }
+    Row() {
+      Row()
+        .width(3)
+        .height(16)
+        .borderRadius(1.5)
+        .backgroundColor(C.ink(this.isDark))
+        .opacity(this.tab === index ? 1 : 0)
+        .margin({ left: 2 })
+        .animation({ duration: 150, curve: Curve.EaseOut })
 
       Row({ space: 10 }) {
-        Stack() {
-          AppIcon({
-            name: entry.icon,
-            iconSize: 19,
-            color: this.tab === index ? C.text(this.isDark) : C.text3(this.isDark),
-            strokeWidth: this.tab === index ? 2 : 1.7
-          })
-        }
-        .width(36)
-        .height(36)
-        .borderRadius(8)
-        .backgroundColor(this.tab === index ? C.fill(this.isDark) : Color.Transparent)
+        AppIcon({
+          name: entry.icon,
+          iconSize: 18,
+          color: this.tab === index ? C.brandInk(this.isDark) : C.text2(this.isDark),
+          strokeWidth: this.tab === index ? 1.9 : 1.6
+        })
 
-        if (this.vpWidth >= 560) {
-          Column({ space: 1 }) {
-            Text(this.tr(entry.label))
-              .fontSize(TextStyles.body2)
-              .fontWeight(this.tab === index ? FontWeight.Medium : FontWeight.Normal)
-              .fontColor(this.tab === index ? C.text(this.isDark) : C.text2(this.isDark))
-            Text(this.tr(entry.hint))
-              .fontSize(10)
+        if (!this.isRail()) {
+          Text(this.tr(entry.label))
+            .fontSize(14)
+            .fontWeight(this.tab === index ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor(this.tab === index ? C.text(this.isDark) : C.text2(this.isDark))
+            .maxLines(1)
+        }
+      }
+      .layoutWeight(1)
+      .height(38)
+      .justifyContent(this.isRail() ? FlexAlign.Center : FlexAlign.Start)
+      .padding({ left: this.isRail() ? 0 : 10, right: 8 })
+      .margin({ left: 4, right: 6 })
+      .borderRadius(C.radiusSmall)
+      .backgroundColor(this.tab === index ? C.fillStrong(this.isDark) : Color.Transparent)
+      .hoverEffect(HoverEffect.Highlight)
+      .animation({ duration: 160, curve: Curve.EaseOut })
+    }
+    .width('100%')
+    .height(40)
+    .alignItems(VerticalAlign.Center)
+    .onClick(() => this.onTabSelected(index))
+  }
+
+  @Builder
+  sidebarFooterItem(icon: string, label: string, value: string, tap: () => void) {
+    Row({ space: 12 }) {
+      AppIcon({ name: icon, iconSize: 18, color: C.text2(this.isDark), strokeWidth: 1.7 })
+
+      if (!this.isRail()) {
+        Column({ space: 1 }) {
+          Text(this.tr(label))
+            .fontSize(14)
+            .fontColor(C.text(this.isDark))
+            .maxLines(1)
+          if (value.length > 0) {
+            Text(this.tr(value))
+              .fontSize(11)
               .fontColor(C.text3(this.isDark))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
         }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
       }
-      .layoutWeight(this.vpWidth >= 560 ? 1 : 0)
-      .justifyContent(this.vpWidth >= 560 ? FlexAlign.Start : FlexAlign.Center)
     }
     .width('100%')
-    .height(52)
-    .padding({ left: this.vpWidth >= 560 ? 2 : 0, right: this.vpWidth >= 560 ? 6 : 0 })
-    .justifyContent(this.vpWidth < 560 ? FlexAlign.Center : FlexAlign.Start)
-    .onClick(() => this.onTabSelected(index))
+    .height(44)
+    .justifyContent(this.isRail() ? FlexAlign.Center : FlexAlign.Start)
+    .padding({ left: this.isRail() ? 0 : 12, right: 10 })
+    .borderRadius(C.radiusSmall)
+    .hoverEffect(HoverEffect.Highlight)
+    .onClick(tap)
+  }
+
+  @Builder
+  desktopTitleBar() {
+    Row({ space: 8 }) {
+      Stack() {
+        AppIcon({ name: 'menu', iconSize: 18, color: C.text2(this.isDark), strokeWidth: 1.7 })
+      }
+      .width(34)
+      .height(34)
+      .borderRadius(C.radiusSmall)
+      .hoverEffect(HoverEffect.Highlight)
+      .onClick(() => this.toggleSidebar())
+
+      Row({ space: 8 }) {
+        Image($r('app.media.nexa_logo'))
+          .width(20)
+          .height(20)
+          .objectFit(ImageFit.Contain)
+          .borderRadius(5)
+        Text('NexaOsmium')
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C.text(this.isDark))
+      }
+
+      Blank()
+
+      if (this.session !== null) {
+        Text(this.session.displayName())
+          .fontSize(TextStyles.caption)
+          .fontColor(C.text2(this.isDark))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .constraintSize({ maxWidth: 160 })
+      }
+
+      Stack() {
+        Text(this.session !== null ? this.session.initial() : 'N')
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C.brandInk(this.isDark))
+      }
+      .width(28)
+      .height(28)
+      .borderRadius(C.radius)
+      .backgroundColor(C.inkSoft(this.isDark))
+      .hoverEffect(HoverEffect.Highlight)
+      .onClick(() => {
+        this.tab = 3;
+      })
+    }
+    .width('100%')
+    .height(42 + Layout.topInset(this.vpWidth))
+    .padding({ left: 8, right: 12, top: Layout.topInset(this.vpWidth) })
+    .backgroundColor(C.bar(this.isDark))
+    .border({ width: { bottom: 0.5 }, color: C.line(this.isDark) })
   }
 
   @Builder
   desktopShell() {
     Column() {
-      // Slim title bar: mark, wordmark, current section and account control.
-      Row({ space: 10 }) {
-        Image($r('app.media.nexa_logo'))
-          .width(24)
-          .height(24)
-          .objectFit(ImageFit.Contain)
-          .borderRadius(7)
-        Text('NexaOsmium')
-          .fontSize(14)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(C.text(this.isDark))
-          .letterSpacing(0.3)
-        Row()
-          .width(1)
-          .height(13)
-          .backgroundColor(C.lineStrong(this.isDark))
-          .margin({ left: 4, right: 4 })
-        Text(this.tr(this.navEntries[this.tab].label))
-          .fontSize(TextStyles.caption)
-          .fontColor(C.text3(this.isDark))
-        Blank()
-        Text(this.formLabel())
-          .fontSize(10)
-          .fontColor(C.text3(this.isDark))
-          .padding({ left: 9, right: 9, top: 3, bottom: 3 })
-          .borderRadius(8)
-          .backgroundColor(C.fill(this.isDark))
-        Stack() {
-          Text(this.session !== null ? this.session.initial() : 'N')
-            .fontSize(11)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(C.text(this.isDark))
-        }
-        .width(26)
-        .height(26)
-        .borderRadius(13)
-        .backgroundColor(C.fill(this.isDark))
-        .border({ width: 0.6, color: C.lineStrong(this.isDark) })
-        .onClick(() => {
-          this.tab = 3;
-        })
-      }
-      .width('100%')
-      .height(46 + Layout.topInset(this.vpWidth))
-      .padding({
-        left: this.vpWidth < 560 ? 12 : 18,
-        right: this.vpWidth < 560 ? 12 : 18,
-        top: Layout.topInset(this.vpWidth)
-      })
-      .backgroundColor(C.bar(this.isDark))
-      .border({ width: { bottom: 0.5 }, color: C.line(this.isDark) })
+      this.desktopTitleBar()
 
       Row() {
+        // WinUI NavigationView pane.
         Column() {
           Column({ space: 2 }) {
-            if (this.vpWidth < 560) {
-              Image($r('app.media.nexa_logo'))
-                .width(38)
-                .height(38)
-                .objectFit(ImageFit.Contain)
-                .borderRadius(11)
-                .margin({ top: 8, bottom: 14 })
-            } else {
-              Row({ space: 10 }) {
-                Image($r('app.media.nexa_logo'))
-                  .width(32)
-                  .height(32)
-                  .objectFit(ImageFit.Contain)
-                  .borderRadius(9)
-                Column({ space: 1 }) {
-                  Text('NexaOsmium')
-                    .fontSize(16)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor(C.text(this.isDark))
-                    .letterSpacing(0.2)
-                  Text(this.tr('远程桌面与游戏串流'))
-                    .fontSize(10)
-                    .fontColor(C.text3(this.isDark))
-                }
-                .alignItems(HorizontalAlign.Start)
-              }
-              .width('100%')
-              .padding({ left: 6, right: 6, top: 6, bottom: 16 })
-            }
-          }
-          .width('100%')
-          .alignItems(HorizontalAlign.Center)
-
-          Column({ space: 4 }) {
             ForEach(this.navEntries, (entry: ShellNav, index: number) => {
               this.sidebarItem(entry, index)
             }, (entry: ShellNav) => entry.label)
           }
           .width('100%')
+          .margin({ top: 8 })
 
           Blank()
 
-          if (this.vpWidth < 560) {
-            Column({ space: 10 }) {
-              Stack() {
-                AppIcon({ name: 'palette', iconSize: 18, color: C.text2(this.isDark), strokeWidth: 1.8 })
-              }
-              .width(40)
-              .height(40)
-              .borderRadius(12)
-              .backgroundColor(C.fill(this.isDark))
-              .onClick(() => this.cycleTheme())
+          Column({ space: 2 }) {
+            Divider()
+              .strokeWidth(0.5)
+              .color(C.line(this.isDark))
+              .margin({ bottom: 6 })
 
-              Stack() {
-                AppIcon({ name: 'settings', iconSize: 18, color: C.text2(this.isDark), strokeWidth: 1.8 })
-              }
-              .width(40)
-              .height(40)
-              .borderRadius(12)
-              .backgroundColor(C.fill(this.isDark))
-              .onClick(() => router.pushUrl({ url: 'pages/SettingsPage' }))
-            }
-            .width('100%')
-            .padding({ bottom: 8 })
-            .alignItems(HorizontalAlign.Center)
-          } else {
-            Column({ space: 2 }) {
-              Divider()
-                .strokeWidth(0.5)
-                .color(C.line(this.isDark))
-                .margin({ bottom: 8 })
-
-              Row({ space: 10 }) {
-                Stack() {
-                  AppIcon({ name: 'palette', iconSize: 17, color: C.text2(this.isDark), strokeWidth: 1.8 })
-                }
-                .width(34)
-                .height(34)
-                .borderRadius(10)
-                .backgroundColor(C.fill(this.isDark))
-                Column({ space: 1 }) {
-                  Text(this.tr('外观'))
-                    .fontSize(TextStyles.caption)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(C.text(this.isDark))
-                  Text(this.themeLabel())
-                    .fontSize(10)
-                    .fontColor(C.text3(this.isDark))
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-              }
-              .width('100%')
-              .padding({ left: 6, right: 6, top: 6, bottom: 6 })
-              .borderRadius(12)
-              .onClick(() => this.cycleTheme())
-
-              Row({ space: 10 }) {
-                Stack() {
-                  AppIcon({ name: 'settings', iconSize: 17, color: C.text2(this.isDark), strokeWidth: 1.8 })
-                }
-                .width(34)
-                .height(34)
-                .borderRadius(10)
-                .backgroundColor(C.fill(this.isDark))
-                Column({ space: 1 }) {
-                  Text(this.tr('设置'))
-                    .fontSize(TextStyles.caption)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(C.text(this.isDark))
-                  Text(this.tr('设备形态') + ' · ' + this.formLabel())
-                    .fontSize(10)
-                    .fontColor(C.text3(this.isDark))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-              }
-              .width('100%')
-              .padding({ left: 6, right: 6, top: 6, bottom: 6 })
-              .borderRadius(12)
-              .onClick(() => router.pushUrl({ url: 'pages/SettingsPage' }))
-            }
-            .width('100%')
-            .padding({ left: 2, right: 2, bottom: 6 })
+            this.sidebarFooterItem(this.isDark ? 'moon' : 'sun', '外观', this.themeLabel(), () => this.cycleTheme())
+            this.sidebarFooterItem('settings', '设置', '', () => {
+              router.pushUrl({ url: 'pages/SettingsPage' });
+            })
           }
+          .width('100%')
+          .padding({ left: 6, right: 6, bottom: 2 })
         }
-        .width(Layout.sidebarWidth(this.vpWidth))
+        .width(this.sideWidth())
         .height('100%')
-        .padding({
-          left: this.vpWidth < 560 ? 8 : 14,
-          right: this.vpWidth < 560 ? 8 : 14,
-          top: this.vpWidth < 560 ? 8 : 14,
-          bottom: 12 + this.bottomInset
-        })
-        .backgroundColor(C.card(this.isDark))
-
-        Row()
-          .width(1)
-          .height('100%')
-          .backgroundColor(C.line(this.isDark))
+        .padding({ top: 0, bottom: this.bottomInset })
+        .backgroundColor(C.bar(this.isDark))
+        .border({ width: { right: 0.5 }, color: C.line(this.isDark) })
+        .animation({ duration: 240, curve: Curve.Friction })
 
         Column() {
           this.tabPanels()
@@ -1364,6 +1124,7 @@ struct Index {
           isDark: this.isDark,
           onDone: () => {
             this.onboardingDone = true;
+            this.handlePendingShareLink();
           }
         })
       } else if (this.showLogin) {
@@ -1375,10 +1136,6 @@ struct Index {
         this.desktopShell()
       } else {
         this.mobileShell()
-      }
-
-      if (this.locked) {
-        this.lockScreen()
       }
     }
     .width('100%')

@@ -1,84 +1,97 @@
 /**
- * NexaOsmium HarmonyOS design tokens — "Ink & Paper".
+ * NexaOsmium design tokens — WinUI structure with HarmonyOS Design values.
  *
- * A deliberately quiet, monochrome editorial system: warm paper / charcoal
- * surfaces, hairline rules, and primary actions rendered as an ink-on-paper
- * inversion instead of saturated fills. Colour is reserved for small semantic
- * status marks.
+ * Desktop follows the Windows 11 / WinUI layered-neutral model: a tinted
+ * window layer, raised cards, a single hairline stroke and one accent colour
+ * used only for primary actions, selection and focus. HarmonyOS Design
+ * contributes the 8vp spacing grid, the #0A59F7 blue, softer 12/16 radii and
+ * larger touch targets. No gradients, glows or decorative shadows.
  */
 export class C {
-  // Primary inversion: primary actions, selected controls and switches.
-  // Dark theme = ivory on charcoal; light theme = ink on paper.
+  // Primary accent: HarmonyOS blue in light, lifted for contrast in dark.
+  // Existing "ink" call sites remain the single primary-action slot.
   static ink(isDark: boolean): string {
-    return isDark ? '#E9E5D9' : '#1B1A17';
+    return isDark ? '#4C8DFF' : '#0A59F7';
   }
 
   static inkFg(isDark: boolean): string {
-    return isDark ? '#151412' : '#F7F4EC';
+    return isDark ? '#08152E' : '#FFFFFF';
   }
 
   static inkPressed(isDark: boolean): string {
-    return isDark ? '#D3CEC0' : '#34322D';
+    return isDark ? '#6AA0FF' : '#0846C4';
   }
 
   static inkSoft(isDark: boolean): string {
-    return isDark ? '#262521' : '#E5E2D8';
+    return isDark ? '#1C2A44' : '#E7EFFE';
   }
 
-  // Neutral aliases for legacy accent slots. Nothing here is saturated.
-  static brand: string = '#1B1A17';
-  static brandPressed: string = '#34322D';
-  static brandDeep: string = '#121110';
-  static brandLight: string = '#E9E5D9';
-  static brandStart: string = '#1B1A17';
-  static brandEnd: string = '#1B1A17';
-  static cyan: string = '#7E979B';
-  static purple: string = '#9992A6';
-  static pink: string = '#AE9097';
-  static green: string = '#7E9B86';
-  static orange: string = '#B09A73';
-  static yellow: string = '#B3A571';
-  static red: string = '#C4766A';
+  static accent(isDark: boolean): string {
+    return C.ink(isDark);
+  }
+
+  static accentFg(isDark: boolean): string {
+    return C.inkFg(isDark);
+  }
+
+  static accentSoft(isDark: boolean): string {
+    return C.inkSoft(isDark);
+  }
+
+  // Legacy accent slots mapped onto the same single accent.
+  static brand: string = '#0A59F7';
+  static brandPressed: string = '#0846C4';
+  static brandDeep: string = '#063A9E';
+  static brandLight: string = '#E7EFFE';
+  static brandStart: string = '#0A59F7';
+  static brandEnd: string = '#0A59F7';
+  static cyan: string = '#0F6CBD';
+  static purple: string = '#6B4EA0';
+  static pink: string = '#B04A6E';
+  static green: string = '#0F7B0F';
+  static orange: string = '#9D5D00';
+  static yellow: string = '#8A6D00';
+  static red: string = '#C42B1C';
   static white: string = '#FFFFFF';
 
   /** Emphasis tuned for text and icons sitting directly on the canvas. */
   static brandInk(isDark: boolean): string {
-    return isDark ? '#F0ECE1' : '#1B1A17';
+    return isDark ? '#8AB4FF' : '#0A59F7';
   }
 
-  // Surfaces: warm charcoal / warm paper.
+  // Surfaces: window canvas, chrome, raised card, control fill.
   static bg(isDark: boolean): string {
-    return isDark ? '#111110' : '#F1EFE9';
+    return isDark ? '#202020' : '#F5F5F5';
   }
 
   static bgAlt(isDark: boolean): string {
-    return isDark ? '#111110' : '#F1EFE9';
+    return C.bg(isDark);
   }
 
-  /** App bar / navigation band. */
+  /** Title bar and navigation pane. */
   static bar(isDark: boolean): string {
-    return isDark ? '#111110' : '#F1EFE9';
+    return isDark ? '#1A1A1A' : '#ECECEC';
   }
 
   static card(isDark: boolean): string {
-    return isDark ? '#191917' : '#FAF9F5';
+    return isDark ? '#2B2B2B' : '#FFFFFF';
   }
 
-  /** Inputs, chips and pressed rows. */
+  /** Secondary surfaces and quiet inputs. */
   static cardSoft(isDark: boolean): string {
-    return isDark ? '#22211E' : '#E9E6DD';
+    return isDark ? '#323232' : '#FAFAFA';
   }
 
   static cardGlass(isDark: boolean): string {
-    return isDark ? '#191917' : '#FAF9F5';
+    return C.card(isDark);
   }
 
   static glass(isDark: boolean): string {
-    return isDark ? '#111110' : '#F1EFE9';
+    return C.bg(isDark);
   }
 
   static glassStroke(isDark: boolean): string {
-    return isDark ? '#2C2B27' : '#DCD8CC';
+    return isDark ? '#3A3A3A' : '#E0E0E0';
   }
 
   static glassShadow(isDark: boolean): string {
@@ -86,64 +99,64 @@ export class C {
   }
 
   static fill(isDark: boolean): string {
-    return isDark ? '#23221F' : '#E7E4DA';
+    return isDark ? '#343434' : '#EDEDED';
   }
 
   static fillStrong(isDark: boolean): string {
-    return isDark ? '#33322D' : '#D5D1C5';
+    return isDark ? '#454545' : '#DFDFDF';
   }
 
-  // Text hierarchy (warm neutral grays).
+  // Text hierarchy.
   static text(isDark: boolean): string {
-    return isDark ? '#EDEAE2' : '#1A1917';
+    return isDark ? '#FFFFFF' : '#1B1B1B';
   }
 
   static text2(isDark: boolean): string {
-    return isDark ? '#B5B1A7' : '#4B4943';
+    return isDark ? '#C5C5C5' : '#5C5C5C';
   }
 
   static text3(isDark: boolean): string {
-    return isDark ? '#85827A' : '#7C7970';
+    return isDark ? '#9A9A9A' : '#8A8A8A';
   }
 
   static text4(isDark: boolean): string {
-    return isDark ? '#57554F' : '#B2AEA3';
+    return isDark ? '#6E6E6E' : '#B4B4B4';
   }
 
   static line(isDark: boolean): string {
-    return isDark ? '#282724' : '#E0DCD1';
+    return isDark ? '#3A3A3A' : '#E5E5E5';
   }
 
   static lineStrong(isDark: boolean): string {
-    return isDark ? '#3A3833' : '#CBC6B9';
+    return isDark ? '#4D4D4D' : '#D0D0D0';
   }
 
   static brandSoft(isDark: boolean): string {
-    return isDark ? '#262521' : '#E5E2D8';
+    return C.inkSoft(isDark);
   }
 
   static greenSoft(isDark: boolean): string {
-    return isDark ? '#1A231D' : '#E7EDE8';
+    return isDark ? '#1A2B1E' : '#E6F4E6';
   }
 
   static orangeSoft(isDark: boolean): string {
-    return isDark ? '#25221B' : '#EEEBE0';
+    return isDark ? '#33281A' : '#FDF3E1';
   }
 
   static redSoft(isDark: boolean): string {
-    return isDark ? '#291C1A' : '#F2E6E4';
+    return isDark ? '#33201E' : '#FDE7E5';
   }
 
   static purpleSoft(isDark: boolean): string {
-    return isDark ? '#201F24' : '#ECEAEF';
+    return isDark ? '#272235' : '#EFEAF7';
   }
 
   static cyanSoft(isDark: boolean): string {
-    return isDark ? '#1A2223' : '#E7ECEC';
+    return isDark ? '#172A3A' : '#E5F1FB';
   }
 
   static yellowSoft(isDark: boolean): string {
-    return isDark ? '#24221A' : '#EFEDE2';
+    return isDark ? '#2E2A18' : '#FBF4DC';
   }
 
   static shadowColor(isDark: boolean): string {
@@ -152,17 +165,18 @@ export class C {
 
   /** Flat page canvas (kept as a gradient token for existing call sites). */
   static pageGradient(isDark: boolean): Array<[string, number]> {
-    return [[C.bg(isDark), 0.0], [C.bg(isDark), 1.0]];
+    const bg = C.bg(isDark);
+    return [[bg, 0.0], [bg, 1.0]];
   }
 
-  // Spacing scale.
-  static pagePadding: number = 20;
+  // 8vp spacing grid shared by phone, tablet and desktop shells.
+  static pagePadding: number = 24;
   static gap: number = 12;
-  static sectionGap: number = 26;
+  static sectionGap: number = 28;
 
-  // Radius scale — tighter, print-like corners.
-  static radius: number = 12;
-  static radiusSmall: number = 8;
+  // Radius scale — 6 for controls, 8 for cards, 12 for large panels.
+  static radius: number = 8;
+  static radiusSmall: number = 6;
   static radiusLarge: number = 16;
   static radiusFull: number = 999;
 }
@@ -170,8 +184,7 @@ export class C {
 /**
  * Always-dark overlay palette for the remote session HUD and control sheet.
  * Video can be any brightness, so the session chrome keeps its own neutral
- * graphite material independent of the app theme. The "accent" is ivory,
- * used as an inversion fill rather than a hue.
+ * graphite material independent of the app theme.
  */
 export class SessionC {
   static panel: string = '#F0171614';
@@ -186,20 +199,20 @@ export class SessionC {
   static accent: string = '#EDE9DF';
   static accentSoft: string = '#262522';
   static accentInk: string = '#171614';
-  static green: string = '#86A58E';
+  static green: string = '#6CCB5F';
   static greenSoft: string = '#1B241E';
-  static warn: string = '#C9AE7E';
-  static danger: string = '#D08A7E';
+  static warn: string = '#E0B15A';
+  static danger: string = '#F1707B';
   static dangerSoft: string = '#261C1A';
   static scrim: string = '#99000000';
 }
 
 export class TextStyles {
-  static hero: number = 28;
+  static hero: number = 26;
   static title: number = 20;
   static section: number = 17;
-  static body: number = 17;
-  static body2: number = 15;
-  static caption: number = 13;
+  static body: number = 15;
+  static body2: number = 13;
+  static caption: number = 12;
   static tiny: number = 11;
 }

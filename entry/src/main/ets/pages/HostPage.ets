@@ -604,7 +604,7 @@ struct HostPage {
               .alignItems(HorizontalAlign.Start)
               .padding(14)
               .margin({ top: 16, bottom: 40 })
-              .borderRadius(14)
+              .borderRadius(C.radius)
               .backgroundColor(C.fill(this.isDark))
             }
             .width('100%')

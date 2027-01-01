@@ -346,7 +346,7 @@ struct StylusPage {
                 .width('100%')
                 .height(238)
                 .backgroundColor(C.cardSoft(this.isDark))
-                .borderRadius(14)
+                .borderRadius(C.radius)
                 .onReady(() => {
                   this.prepareCanvas();
                 })

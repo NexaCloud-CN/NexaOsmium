@@ -166,24 +166,20 @@ export struct Onboarding {
       .border({ width: 0.5, color: C.line(this.isDark) })
       .clip(true)
 
-      Row() {
-        Text(this.tr('继续'))
-          .fontSize(16)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(C.inkFg(this.isDark))
-          .letterSpacing(0.2)
-          .layoutWeight(1)
-        AppIcon({ name: 'arrowRight', iconSize: 18, color: C.inkFg(this.isDark), strokeWidth: 2 })
-      }
-      .width('100%')
-      .height(50)
-      .padding({ left: 18, right: 18 })
-      .borderRadius(10)
-      .backgroundColor(C.ink(this.isDark))
-      .margin({ top: 18, bottom: 12 })
-      .onClick(() => {
-        this.step = 1;
-      })
+      Text(this.tr('继续'))
+        .fontSize(TextStyles.body)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(C.inkFg(this.isDark))
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .height(46)
+        .borderRadius(C.radiusSmall)
+        .backgroundColor(C.ink(this.isDark))
+        .margin({ top: 18, bottom: 12 })
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => {
+          this.step = 1;
+        })
     }
     .width('100%')
   }
@@ -227,7 +223,7 @@ export struct Onboarding {
         .width('100%')
         .margin({ top: 22 })
 
-      Text(this.tr('请选择你当前使用的设备形态，界面会据此自适应布局，后续可在设置中修改'))
+      Text(this.tr('用于调整界面布局，之后可在设置中修改'))
         .fontSize(TextStyles.body2)
         .fontColor(C.text3(this.isDark))
         .lineHeight(22)
@@ -281,22 +277,18 @@ export struct Onboarding {
       }
       .width('100%')
 
-      Row() {
-        Text(this.tr('完成并进入 NexaOsmium'))
-          .fontSize(16)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(C.inkFg(this.isDark))
-          .letterSpacing(0.2)
-          .layoutWeight(1)
-        AppIcon({ name: 'arrowRight', iconSize: 18, color: C.inkFg(this.isDark), strokeWidth: 2 })
-      }
-      .width('100%')
-      .height(50)
-      .padding({ left: 18, right: 18 })
-      .borderRadius(10)
-      .backgroundColor(C.ink(this.isDark))
-      .margin({ top: 20, bottom: 12 })
-      .onClick(() => this.finish())
+      Text(this.tr('完成'))
+        .fontSize(TextStyles.body)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(C.inkFg(this.isDark))
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .height(46)
+        .borderRadius(C.radiusSmall)
+        .backgroundColor(C.ink(this.isDark))
+        .margin({ top: 20, bottom: 12 })
+        .hoverEffect(HoverEffect.Highlight)
+        .onClick(() => this.finish())
     }
     .width('100%')
   }
