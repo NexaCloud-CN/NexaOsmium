@@ -33,7 +33,8 @@ code-linter.json5               代码检查配置
 hvigorfile.ts                   根构建脚本
 oh-package.json5                工程包信息（version 1.2.0）
 LICENSE                         许可证
-RELEASE_NOTES_1.2.0.md          本说明
+RELEASE_NOTES_1.2.0.md          中文发行说明
+RELEASE_NOTES_1.2.0_EN.md       English release notes
 ```
 
 说明：源码包不包含 `signing/` 目录、`.git`、构建缓存及已签名 HAP；`signing/` 中的证书与 profile 仅保留在原始工程中，请自行妥善保管。
