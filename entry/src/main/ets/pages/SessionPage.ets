@@ -1,4 +1,4 @@
-import { common } from '@kit.AbilityKit';
+﻿import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { promptAction, router, window } from '@kit.ArkUI';
 import { SessionC } from '../common/Theme';
@@ -1251,7 +1251,7 @@ struct SessionPage {
         }
         .width(310)
         .padding(22)
-        .borderRadius(C.radius)
+        .borderRadius(12)
         .backgroundColor(SessionC.panelSolid)
         .border({ width: 0.8, color: SessionC.stroke })
       }
@@ -1314,7 +1314,7 @@ struct SessionPage {
         }
         .width(300)
         .padding(22)
-        .borderRadius(C.radius)
+        .borderRadius(12)
         .backgroundColor(SessionC.panelSolid)
         .border({ width: 0.8, color: SessionC.stroke })
       }
