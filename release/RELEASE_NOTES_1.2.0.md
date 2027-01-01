@@ -11,11 +11,13 @@
 
 ## 发行包类型
 
-本次提供的是 **源码发行包（Source Release）**：
+本次提供 **源码 + 未签名 HAP 发行包**：
 
-`NexaOsmium-1.2.0-source.zip`
+- `NexaOsmium-1.2.0-source.zip`
+- 解压后包含 `NexaOsmium-1.2.0-unsigned.hap`
+- 另在 `release/` 目录单独提供 `NexaOsmium-1.2.0-unsigned.hap`
 
-当前构建环境没有安装 HarmonyOS SDK / DevEco Studio / hvigor 命令行工具，无法在本机生成并签名 HAP 安装包，因此压缩包内不包含 `entry-default-unsigned.hap` 或已签名 HAP。请在装有 HarmonyOS SDK 6.0.2（API 22）及以上的 DevEco Studio 环境中按下方步骤构建。
+HAP 已使用 HarmonyOS Command Line Tools 6.1.1（HarmonyOS 6.1.1 Beta1，API 24）中的 hvigor 6.24.1 编译成功；工程 target/compatible SDK 仍为 6.0.2（API 22）。由于工程未配置 signingConfigs，产物为 **未签名 HAP**，安装到真机前请使用自己的 HarmonyOS 签名证书和 profile 签名。
 
 ## 发行包内容
 
@@ -36,7 +38,15 @@ RELEASE_NOTES_1.2.0.md          本说明
 
 说明：源码包不包含 `signing/` 目录、`.git`、构建缓存及已签名 HAP；`signing/` 中的证书与 profile 仅保留在原始工程中，请自行妥善保管。
 
-## 构建方法
+## 本次编译信息
+
+- 编译工具：`D:\tools\hmos-cli\command-line-tools\bin\hvigorw.bat`
+- 编译命令：`hvigorw assembleHap --mode module -p product=default -p module=entry@default --no-daemon`
+- 编译结果：`BUILD SUCCESSFUL`
+- 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`（约 4.0 MB）
+- 编译期间修复：`SessionPage.ets` 中删除应用锁后残留的 `C.radius` 引用（该文件只导入了 `SessionC`）
+
+## 重新构建方法
 
 环境要求：
 
@@ -75,7 +85,7 @@ entry/build/default/outputs/default/entry-default-unsigned.hap
 
 ## 已知限制
 
-- 本包不含编译后的 HAP，需要按上述命令在 DevEco 环境中构建。
+- 本包提供的 HAP 为未签名版本，需要自行签名后安装；如重新构建，输出路径与文件名同上。
 - “碰一碰共享屏幕”为 Beta 功能，依赖设备支持 `SystemCapability.Collaboration.HarmonyShare`。若接收端系统将自定义链接交给浏览器而不是 NexaOsmium，需要后续配置 App Linking 域名以保证一步直达。
 - 被控端屏幕采集需要系统授权；模拟器上屏幕采集回调可能不生效，请以真机验证为准。
 - 许可证为 NexaOsmium Noncommercial License 1.0：允许非商业使用、修改与分发并保留声明；未经 NexaCloud 书面授权，禁止通过应用商店、应用市场、软件分享站等渠道分发安装包。
